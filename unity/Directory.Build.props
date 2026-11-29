@@ -1,0 +1,37 @@
+<!-- Managed by lint-standards unity. Do not edit; project changes go in a Directory.Build.props in a sub-folder that
+     imports this one (see lint/unity/README.md). Update with: lint.py sync. -->
+<!-- Shared settings for the SDK projects that build the engine-free assemblies outside Unity, with the same sources
+     Unity compiles. -->
+<Project>
+  <PropertyGroup>
+    <!-- C# 9: the language version Unity's generated projects use. -->
+    <LangVersion>9.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <!-- 9999 turns on every compiler warning, the ones of future warning waves included; strict mode adds the compiler's
+         stricter diagnostics. Neither fires on a real project's engine-free assemblies, so there is nothing to excuse. -->
+    <WarningLevel>9999</WarningLevel>
+    <Features>strict</Features>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- The analyzers are on by default only for net5.0 and later; the assemblies Unity needs target netstandard2.1. -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <!-- Every code-quality (CA) rule as a build warning, so a rule that ships with a newer SDK is on at once. The ones that
+         do not fit game code are turned off one by one, each with its reason, in the .editorconfig fragment. `latest-all`
+         moves with the SDK: a new SDK can add a warning that fails the build. To freeze the set, write `10.0-all`
+         (the version of the SDK you built against) and raise it on purpose. -->
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <!-- NuGet audit of the dependency graph, transitive packages included (the default is direct ones for a project that
+         targets older than net10.0). A vulnerability found later, or an unreachable audit source, must not break an
+         unrelated build, so the audit's warnings (NU1900 to NU1905) stay warnings; Microsoft's own advice for projects that
+         set TreatWarningsAsErrors. -->
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900;NU1901;NU1902;NU1903;NU1904;NU1905</WarningsNotAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Off: with it on, every public member without an XML comment is a warning (CS1591). -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Deterministic>true</Deterministic>
+    <AssetsRoot>$(MSBuildThisFileDirectory)../Assets/</AssetsRoot>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,12 @@
+# Managed by lint-standards rust. Do not edit; rustfmt has no project override, so propose a change in lint-standards. Update with: lint.py sync.
+# Stable options only, so `cargo fmt` behaves the same on every toolchain; everything else stays at
+# rustfmt's default, which is the Rust Style Guide (https://doc.rust-lang.org/style-guide/).
+edition = "2024"
+# Pins the style to the 2024 Style Guide for crates still on an older edition too.
+style_edition = "2024"
+max_width = 100
+newline_style = "Unix"
+use_field_init_shorthand = true
+use_try_shorthand = true
+# The Style Guide allows either case for hexadecimal digits but asks a project to use one; rustfmt applies it.
+hex_literal_case = "Upper"

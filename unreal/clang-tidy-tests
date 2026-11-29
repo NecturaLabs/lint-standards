@@ -1,0 +1,4 @@
+# Tests state their expected values as literals; naming each would hide what is checked.
+# Seed: installed once at Source/<Project>Tests/.clang-tidy, then the project's own. Adds to the managed root .clang-tidy.
+InheritParentConfig: true
+Checks: '-readability-magic-numbers'

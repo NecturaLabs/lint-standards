@@ -1,0 +1,14 @@
+{
+  "extends": "./{{LINT}}/tsconfig.json",
+  "compilerOptions": {
+    // The runtime this package targets. Set these to match it; the strictness is in the base.
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    // Ambient types are named, never picked up from every @types package: add "vite/client", "bun" or "node".
+    "types": []
+  },
+  "include": ["src"]
+}

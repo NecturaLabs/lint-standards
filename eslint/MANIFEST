@@ -1,0 +1,4 @@
+eslint.config.js	.lint/eslint.config.js	-	managed
+check.d/eslint.sh	.lint/check.d/eslint.sh	-	managed
+project-eslint.config.js	eslint.config.js	-	package-seed
+project-prettierrc.json	.prettierrc.json	-	package-seed

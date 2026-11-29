@@ -1,0 +1,5 @@
+biome.jsonc	.lint/biome.jsonc	-	managed
+tsconfig.json	.lint/tsconfig.json	-	managed
+check.d/typescript.sh	.lint/check.d/typescript.sh	-	managed
+project-biome.json	biome.json	-	package-seed
+project-tsconfig.json	tsconfig.json	-	package-seed

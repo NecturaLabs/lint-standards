@@ -1,0 +1,5 @@
+{
+  "extends": ".lint/pyrightconfig.json",
+  "include": ["."],
+  "exclude": ["**/node_modules", "**/.*", "**/target", "**/vendor"]
+}

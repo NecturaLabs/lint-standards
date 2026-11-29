@@ -1,0 +1,53 @@
+// Managed by lint-standards typescript. Do not edit; project changes go in <package>/tsconfig.json. Update with: lint.py sync.
+//
+// Compiler strictness only: no `include`, `paths`, `lib`, `target`, `module`, `jsx` or `types`, which
+// are the project's. Written for TypeScript 7.0. Reference: https://www.typescriptlang.org/tsconfig/
+{
+  "compilerOptions": {
+    // ---- The strict family. `strict` turns on noImplicitAny, strictNullChecks, strictFunctionTypes,
+    // strictBindCallApply, strictPropertyInitialization, noImplicitThis, alwaysStrict,
+    // useUnknownInCatchVariables and strictBuiltinIteratorReturn, now and in later releases.
+    "strict": true,
+
+    // ---- Checks beyond `strict`
+    // `array[i]` and `record[key]` can be undefined; the read is narrowed before use.
+    "noUncheckedIndexedAccess": true,
+    // An optional property is absent or its type, never silently `| undefined`.
+    "exactOptionalPropertyTypes": true,
+    // Every code path of a function returns a value, or none does.
+    "noImplicitReturns": true,
+    // An overriding member says `override`, so a rename in the base class is an error.
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    // Dead code is an error here; a leading underscore marks a deliberately unused parameter.
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    // `import "./x"` that resolves to nothing is an error, not a silent no-op.
+    "noUncheckedSideEffectImports": true,
+
+    // ---- Module syntax that every bundler and runtime we use (Vite, Bun, Node type stripping) can
+    // handle one file at a time.
+    // Type-only imports and exports are written `import type`/`export type` and kept as written.
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    // No enums, namespaces, parameter properties or `import =`: syntax a type-stripping runtime
+    // cannot erase. Biome's noEnum, noNamespace and noParameterProperties say the same.
+    "erasableSyntaxOnly": true,
+    // Every non-declaration file is a module, so a file without an import cannot leak globals.
+    "moduleDetection": "force",
+    "forceConsistentCasingInFileNames": true,
+
+    // Errors inside dependencies' .d.ts files are not ours to fix, and two dependencies' declarations
+    // routinely disagree. The TypeScript team's own base configs set this.
+    "skipLibCheck": true
+
+    // Not set, deliberately:
+    // - noPropertyAccessFromIndexSignature: it forces `process.env["X"]` and `import.meta.env["X"]`, and
+    //   Biome's useLiteralKeys asks for the dot form back; noUncheckedIndexedAccess already makes the
+    //   read safe.
+    // - isolatedDeclarations: for a library that publishes .d.ts files; a library turns it on.
+    // - noEmit: the check runs `tsc --noEmit`; a package that builds with tsc keeps its own emit settings.
+  }
+}

@@ -1,0 +1,6 @@
+editorconfig	.editorconfig	-	managed
+shellcheckrc	.shellcheckrc	-	managed
+check.sh	.lint/check.sh	x	managed
+lib.sh	.lint/lib.sh	-	managed
+check.d/common.sh	.lint/check.d/common.sh	-	managed
+ci_runner_guard.py	.lint/ci_runner_guard.py	x	managed

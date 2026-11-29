@@ -1,0 +1,39 @@
+# Clippy configuration. The lint levels are in the workspace Cargo.toml ([workspace.lints]); paste
+# .lint/cargo-lints.toml there first.
+
+# Set to true when published crates must keep their public signatures; false lets lints suggest
+# changing them (right for a workspace nothing outside depends on, `publish = false`).
+avoid-breaking-exported-api = false
+
+# Tests may unwrap, expect, panic and print: a panic there is a failed assertion. Production code
+# may not (workspace lints `unwrap_used`, `expect_used`, `panic`, `print_stdout`, `print_stderr`).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-print-in-tests = true
+
+# `cognitive_complexity` (workspace lints) reports a function above this score; clippy's default is 25.
+cognitive-complexity-threshold = 25
+
+# Names doc comments use as prose, not code (`..` keeps clippy's own list). Add the product and
+# library names the docs mention.
+doc-valid-idents = ["..", "{{NAME}}"]
+
+# `use super::*` is how a file continues its parent module; drop this when the project spells imports out.
+allowed-wildcard-imports = ["super"]
+
+# Ban a method or type and say what to use instead. One block per path; the reason is shown in the
+# lint message, so make it name the replacement and the rule it enforces (see the project's
+# AGENTS.md conventions). Examples of the pattern, uncomment and adapt:
+#
+# [[disallowed-methods]]
+# path = "std::process::Command::new"
+# reason = "run external programs through the project's wrapper; other uses need an expect saying why"
+#
+# [[disallowed-methods]]
+# path = "std::env::set_var"
+# reason = "mutating the process environment is racy; pass configuration explicitly"
+#
+# [[disallowed-types]]
+# path = "std::collections::HashMap"
+# reason = "use BTreeMap where iteration order reaches output or tests"

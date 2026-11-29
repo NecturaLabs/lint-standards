@@ -1,0 +1,241 @@
+# Managed by lint-standards rust. Do not edit; project changes go in Cargo.toml. Update with: lint.py sync.
+#
+# The canonical lint tables. Cargo cannot include a lint table from a file, so copy these two tables
+# into the workspace Cargo.toml as [workspace.lints.rust] and [workspace.lints.clippy] (a single crate:
+# [lints.rust] and [lints.clippy]) and give every member crate `[lints] workspace = true`. After that
+# .lint/check_cargo_lints.py fails whenever the project's tables fall behind this file: every lint here
+# must be at this level or stricter (groups at this priority); extra lints are free; a weaker level is
+# allowed only with a reason under [workspace.metadata.lint-exceptions] (or
+# [package.metadata.lint-exceptions]): `unwrap_used = "why"`.
+#
+# Sources: Clippy lint list and groups (https://rust-lang.github.io/rust-clippy/master/), rustc
+# allowed-by-default lints (https://doc.rust-lang.org/rustc/lints/listing/allowed-by-default.html),
+# Cargo [lints] (https://doc.rust-lang.org/cargo/reference/manifest.html#the-lints-section). Clippy's
+# own guidance is to cherry-pick restriction and nursery lints, never enable the groups, so each one
+# below was chosen and reasoned. Checked against clippy 1.100: every name exists, none is deprecated.
+
+[lints.rust]
+# Denied, not forbidden, so one approved module (FFI, graphics calls) can allow it. A test
+# (`tests/unsafe_policy.rs`) should fail when unsafe code or an allow for it appears anywhere else.
+unsafe_code = "deny"
+rust_2018_idioms = { level = "warn", priority = -1 }
+missing_debug_implementations = "warn"
+missing_copy_implementations = "warn"
+meta_variable_misuse = "warn"
+redundant_imports = "warn"
+redundant_lifetimes = "warn"
+single_use_lifetimes = "warn"
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+unit_bindings = "warn"
+unused_import_braces = "warn"
+unused_lifetimes = "warn"
+unused_macro_rules = "warn"
+unused_qualifications = "warn"
+ambiguous_negative_literals = "warn"  # `-1i32.abs()` negates after the call; parenthesise the intent
+deprecated_in_future = "warn"  # see an upcoming deprecation before it becomes a warning
+impl_trait_redundant_captures = "warn"  # a `use<..>` that only restates edition 2024's default
+macro_use_extern_crate = "warn"  # import macros by path, not `#[macro_use] extern crate`
+non_ascii_idents = "warn"  # identifiers stay typeable and unambiguous
+unstable_features = "warn"  # `#![feature]` ties the build to nightly
+unsafe_op_in_unsafe_fn = "warn"  # an unsafe operation in an `unsafe fn` still needs its own `unsafe` block (warn by default only from edition 2024)
+# Not enabled:
+# - unreachable_pub: in a binary crate `pub` in a private module already means crate-visible, so
+#   nearly every finding is there.
+# - let_underscore_drop: `let _ = sender.send(..)` and friends drop the value on purpose.
+# - unused_crate_dependencies: fires for every test target that does not use every dependency.
+# - dead_code_pub_in_binary: a binary that shares modules with its library reports their other
+#   half as dead.
+# - closure_returning_async_block: its rewrite to an async closure changes which `Fn` bound the
+#   closure satisfies, so it is a suggestion to review, not a rule.
+# - unused_results and variant_size_differences: noise on ordinary application code.
+# - missing_docs: a library crate's contract; an application documents what a reader needs, which
+#   `missing_errors_doc` and the doc lints below already ask for. A published library turns it on.
+# - unnameable_types and unqualified_local_imports: style with no defect behind it.
+# - must_not_suspend, non_exhaustive_omitted_patterns, multiple_supertrait_upcastable: unstable lints
+#   that warn on stable only by naming a nightly feature.
+# - The edition-migration lints (`rust_2021_*`, `rust_2024_*`, `keyword_idents_*`, `if_let_rescope`,
+#   `tail_expr_drop_order`, `impl_trait_overcaptures`, `edition_2024_expr_fragment_specifier`,
+#   `missing_unsafe_on_extern`, `unsafe_attr_outside_unsafe`): they only report code that behaves
+#   differently after an edition change, and rustfmt.toml pins the 2024 edition.
+# - ffi_unwind_calls, deprecated_llvm_intrinsic, linker_info: a project that crosses an FFI or linker
+#   boundary turns on the one it needs.
+# Checked 2026-11-17 against `rustc -W help` (1.100.0): every lint rustc allows by default is either
+# above or in this list.
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+# Duplicate versions deep in the dependency tree (syn 2 and 3); only upstream releases fix them.
+multiple_crate_versions = "allow"
+
+# Pedantic lints turned off.
+# `# Errors` sections on every fallible function: in an application nothing outside the workspace
+# calls these, and the error types already say what fails. A published library turns it on.
+missing_errors_doc = "allow"
+# `#[must_use]` on every pure function: unused `Result`s are already caught by rustc.
+must_use_candidate = "allow"
+# UI views, state machines and command sequences read top to bottom; splitting one only to fit a
+# line count is a refactor with no defect behind it (cognitive_complexity below measures the cost).
+too_many_lines = "allow"
+# Geometry and colour maths names its coordinates x, y, w, h, r, g, b.
+many_single_char_names = "allow"
+# Options and settings structs hold independent switches, not states of one enum.
+struct_excessive_bools = "allow"
+# A domain's own words are often near each other: path and patch, rest and reset, list and last.
+similar_names = "allow"
+
+# Nursery lints that are sound on this toolchain. Left out: missing_const_for_fn (`const` would be
+# a promise nothing needs), suboptimal_flops and imprecise_flops (they change float results, and
+# mul_add is a slow libm call without FMA), redundant_pub_crate (it asks for `pub` where the
+# crate-private `pub(crate)` says more), option_if_let_else and or_fun_call (closures that read
+# worse than the code they replace), and future_not_send (an async project that needs `Send`
+# futures turns it on).
+branches_sharing_code = "warn"
+clear_with_drain = "warn"
+coerce_container_to_any = "warn"
+collection_is_never_read = "warn"
+debug_assert_with_mut_call = "warn"
+derive_partial_eq_without_eq = "warn"
+empty_enums = "warn"
+equatable_if_let = "warn"
+fallible_impl_from = "warn"
+iter_on_empty_collections = "warn"
+iter_on_single_items = "warn"
+iter_with_drain = "warn"
+large_stack_frames = "warn"
+literal_string_with_formatting_args = "warn"
+needless_collect = "warn"
+needless_pass_by_ref_mut = "warn"
+non_send_fields_in_send_ty = "warn"
+path_buf_push_overwrite = "warn"
+read_zero_byte_vec = "warn"
+redundant_clone = "warn"
+set_contains_or_insert = "warn"
+significant_drop_in_scrutinee = "warn"
+significant_drop_tightening = "warn"
+single_option_map = "warn"
+string_lit_as_bytes = "warn"
+suspicious_operation_groupings = "warn"
+too_long_first_doc_paragraph = "warn"
+trailing_empty_array = "warn"
+trait_duplication_in_bounds = "warn"
+transmute_undefined_repr = "warn"
+tuple_array_conversions = "warn"
+type_repetition_in_bounds = "warn"
+uninhabited_references = "warn"
+unnecessary_struct_initialization = "warn"
+unused_peekable = "warn"
+unused_rounding = "warn"
+use_self = "warn"
+useless_let_if_seq = "warn"
+while_float = "warn"
+as_ptr_cast_mut = "warn"  # casting `as_ptr()` to `*mut` invites writes through a shared borrow
+needless_type_cast = "warn"  # a binding cast to another type at every use should have that type
+doc_link_code = "warn"  # a link around code back to back with other code renders as one blob
+search_is_some = "warn"  # `iter().any(..)` / `contains` says what `find(..).is_some()` means
+trivial_regex = "warn"  # a regex with no metacharacters is a string comparison
+volatile_composites = "warn"  # volatile access to a struct or array tears
+
+# Restriction lints that fit application code. Considered and left out: float_cmp_const (exact
+# comparisons in tests are deliberate), tests_outside_test_module (fires on every integration
+# test), create_dir (exclusive creation is usually the point), iter_over_hash_type (most such loops
+# are order-independent; a project whose output must be deterministic turns it on),
+# filetype_is_file (copying regular files only is often deliberate), use_debug,
+# wildcard_enum_match_arm and unused_trait_names.
+# Also left out: indexing_slicing (geometry code indexes heavily), let_underscore_must_use
+# (`let _ = tx.send(..)` is deliberate), as_conversions (thousands in numeric code; the pedantic
+# cast lints cover the lossy ones), unwrap_in_result and panic_in_result_fn (overlap unwrap_used,
+# expect_used and panic), large_include_file (embedded seed data), error_impl_error,
+# missing_assert_message and separated_literal_suffix (style choices with no authority behind
+# either side).
+# The 2026-11-17 audit of the 135 restriction lints of clippy 1.100 went through those not named here.
+# Left off because two of them contradict each other and the table picks the other one:
+# semicolon_inside_block and semicolon_outside_block, pub_with_shorthand and pub_without_shorthand,
+# shadow_reuse, shadow_same and shadow_unrelated, mod_module_files (self_named_module_files is on),
+# separated_literal_suffix and unseparated_literal_suffix, little_endian_bytes and big_endian_bytes
+# (each is the right choice for one format), implicit_return and question_mark_used (the style
+# of the language), and inline_modules. Left off because they apply to one kind of crate:
+# std_instead_of_core, std_instead_of_alloc and alloc_instead_of_core (no_std), exhaustive_enums,
+# exhaustive_structs, field_scoped_visibility_modifiers, partial_pub_fields and
+# missing_trait_methods (a library's API), inline_asm_x86_att_syntax and inline_asm_x86_intel_syntax
+# (inline assembly), missing_inline_in_public_items, missing_docs_in_private_items. Left off because
+# they fire on correct, common code: arithmetic_side_effects, integer_division, float_arithmetic,
+# modulo_arithmetic, default_numeric_fallback, pattern_type_mismatch, min_ident_chars,
+# single_char_lifetime_names, single_call_fn, absolute_paths, decimal_literal_representation,
+# non_ascii_literal (a UI has text), let_underscore_untyped, else_if_without_else, unreachable,
+# ref_patterns, shadow_*, same_name_method, return_and_then, rest_pattern_accessible_field,
+# renamed_function_params, arbitrary_source_item_ordering, multiple_inherent_impl,
+# impl_trait_in_params, inline_trait_bounds, module_name_repetitions, semicolon_*, non_zero_suggestions,
+# integer_division_remainder_used, doc_paragraphs_missing_punctuation and disallowed_script_idents
+# (non_ascii_idents already forbids non-ASCII identifiers). None of these was measured on a code base
+# for this table: clippy's own guidance is that restriction lints are cherry-picked, so the ones
+# left off need a reason to be on, not the reverse (https://doc.rust-lang.org/clippy/lints.html).
+# Suppressions are `#[expect(lint, reason = "...")]`, which fails once the finding is gone.
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+# unwrap and expect are for tests (clippy.toml); production code propagates errors.
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"  # a panic in production code loses the user's work; return an error
+todo = "warn"  # unfinished code does not ship
+unimplemented = "warn"  # unfinished code does not ship
+dbg_macro = "warn"  # debug prints do not ship; log with tracing
+# Logging goes through tracing; the command-line entry points that must print say so.
+print_stdout = "warn"
+print_stderr = "warn"
+exit = "warn"
+# An error reaches the user with its source's own message, so do not throw it away.
+map_err_ignore = "warn"
+unused_result_ok = "warn"  # `.ok();` throws an error away without saying so
+# Slicing a string at a byte offset panics inside a multi-byte character (paths, names, user text).
+string_slice = "warn"
+# `assert!(r.is_ok())` hides the error a failing test should show.
+assertions_on_result_states = "warn"
+clone_on_ref_ptr = "warn"  # `Arc::clone(&x)` shows that only a pointer is copied
+rc_buffer = "warn"  # `Arc<[T]>` and `Arc<str>` share without a second allocation
+mem_forget = "warn"  # leaks resources such as locks and temporary files
+get_unwrap = "warn"  # `v[i]` says the same with a clearer panic
+lossy_float_literal = "warn"  # a literal the float type cannot hold exactly misleads
+verbose_file_reads = "warn"  # `fs::read_to_string` replaces open plus read
+try_err = "warn"  # `Err(e)?` hides an early return
+empty_structs_with_brackets = "warn"  # one spelling for unit structs
+empty_enum_variants_with_brackets = "warn"  # one spelling for unit variants
+empty_drop = "warn"  # an empty Drop impl only blocks moves out of the type
+if_then_some_else_none = "warn"  # `bool::then` says it in one expression
+unnecessary_self_imports = "warn"  # `use m::{self}` is `use m`
+rest_pat_in_fully_bound_structs = "warn"  # `..` after every field hides a field added later
+infinite_loop = "warn"  # a loop that never ends must say so with `-> !`
+self_named_module_files = "warn"  # modules with children use mod.rs, one layout across the tree
+str_to_string = "warn"  # `to_owned` says that a &str is copied
+string_add = "warn"  # `s + t` on Strings hides an allocation; push_str or format!
+needless_raw_strings = "warn"  # raw strings only where a quote or backslash needs them
+deref_by_slicing = "warn"  # `&v[..]` for a deref is noise
+mixed_read_write_in_expression = "warn"  # evaluation order should not decide a value
+mutex_atomic = "warn"  # an atomic is cheaper than a Mutex around a number or flag
+mutex_integer = "warn"  # the same for a Mutex around an integer
+host_endian_bytes = "warn"  # `to_ne_bytes` writes a layout that differs between machines; say `to_le_bytes` or `to_be_bytes`
+cognitive_complexity = "warn"  # the Rust counterpart of ruff's C901 and Biome's noExcessiveCognitiveComplexity (clippy.toml sets the threshold)
+string_lit_chars_any = "warn"  # `matches!` on chars instead of a string search
+suspicious_xor_used_as_pow = "warn"  # `2 ^ 8` is xor, not a power
+precedence_bits = "warn"  # bit operators mixed with arithmetic need parentheses
+pathbuf_init_then_push = "warn"  # build a path with join in one expression
+redundant_type_annotations = "warn"  # a type the right-hand side names twice is noise
+unnecessary_safety_doc = "warn"  # a `# Safety` section only on unsafe functions
+undocumented_unsafe_blocks = "deny"  # every unsafe block says why it is sound
+multiple_unsafe_ops_per_block = "deny"  # one operation per unsafe block, each with its own reason
+unnecessary_safety_comment = "warn"  # a SAFETY comment only where there is unsafe code
+cfg_not_test = "warn"  # code excluded from test builds is code the tests do not run
+fn_to_numeric_cast_any = "warn"  # a function pointer cast to an integer says nothing about the type
+pointer_format = "warn"  # `{:p}` prints an address; addresses leak layout and differ every run
+rc_mutex = "warn"  # `Rc<Mutex<T>>` pays for a lock a single thread never contends; use RefCell
+as_underscore = "warn"  # `as _` hides the target type of a lossy cast
+as_pointer_underscore = "warn"  # `as *const _` hides the pointee of a pointer cast
+default_union_representation = "warn"  # a union without `#[repr(C)]` has no defined layout
+unneeded_field_pattern = "warn"  # `field: _` in a pattern is what `..` is for
+doc_include_without_cfg = "warn"  # `#![doc = include_str!(..)]` belongs behind `cfg(doc)`
+map_with_unused_argument_over_ranges = "warn"  # `(0..n).map(|_| x)` is `repeat_n`
+missing_asserts_for_indexing = "warn"  # one length assert before several index reads lets the bounds checks go
+unnecessary_rest_pattern = "warn"  # `..` that binds nothing more
+redundant_test_prefix = "warn"  # a test attribute already says it is a test

@@ -1,0 +1,123 @@
+# Managed by lint-standards unreal. Do not edit; project changes go in Source/<Module>/.clang-tidy
+# (InheritParentConfig: true). Update with: lint.py sync.
+# clang-tidy for the game modules (checked with clang-tidy 23). Run through tools/lint.sh tidy, which builds the
+# compile database with UnrealBuildTool (-Mode=GenerateClangDatabase) so the Unreal include paths and defines are exact.
+# The engine ships no clang-tidy config; these checks are chosen against Epic's C++ coding standard and the project
+# rules (docs/lint-rules.md).
+# clang-diagnostic-* reports the compiler warnings tools/lint.sh adds (-Wfloat-conversion and the rest); `-*` alone
+# turns them off, so they would go unreported.
+# bugprone-signed-bitwise (new in clang-tidy 23) is off: it fires inside the engine's GENERATED_BODY in every UCLASS header.
+# Checked against the clang-tidy 23 release notes: bugprone-assignment-in-selection-statement, -missing-end-comparison and
+# -unsafe-to-allow-exceptions arrive with bugprone-*; misc-static-initialization-cycle is added below (a cyclic initialisation
+# of namespace-scope statics is a real start-up bug; not yet run on an Unreal tree). Not added, with the reason:
+# performance-use-std-move and the modernize-use-std-* checks (Unreal has MoveTemp and its own containers),
+# misc-include-cleaner (it fights CoreMinimal.h and the PCH), misc-multiple-inheritance (UINTERFACE types are
+# multiple inheritance), readability-implicit-bool-conversion (pointer tests), cppcoreguidelines-missing-std-forward and
+# -rvalue-reference-param-not-moved (Unreal's Forward and MoveTemp are not recognised).
+# The other checks that are off, and why. The reasons marked (assumed) were not recorded when the set was chosen; they are
+# the usual ones for Unreal code, not something measured here, so test one before turning it back on:
+#   bugprone-easily-swappable-parameters (assumed: every two-float function), bugprone-exception-escape (Unreal builds without
+#   exceptions), bugprone-narrowing-conversions (the compiler flags tools/lint.sh adds report the same conversions),
+#   bugprone-reserved-identifier (assumed: engine macros), bugprone-unchecked-optional-access (assumed: it knows std::optional,
+#   Unreal uses TOptional), bugprone-macro-parentheses (assumed: engine and reflection macros),
+#   clang-analyzer-optin.performance.Padding (assumed: reflected structs cannot be reordered), performance-enum-size (assumed:
+#   `enum class : uint8` is a reflection requirement), performance-no-int-to-ptr (assumed: handle types).
+Checks: >
+  -*,
+  clang-diagnostic-*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-exception-escape,
+  -bugprone-narrowing-conversions,
+  -bugprone-reserved-identifier,
+  -bugprone-unchecked-optional-access,
+  -bugprone-macro-parentheses,
+  -bugprone-derived-method-shadowing-base-method,
+  -bugprone-throwing-static-initialization,
+  -bugprone-signed-bitwise,
+  clang-analyzer-*,
+  -clang-analyzer-optin.performance.Padding,
+  cppcoreguidelines-init-variables,
+  cppcoreguidelines-pro-type-member-init,
+  cppcoreguidelines-slicing,
+  cppcoreguidelines-virtual-class-destructor,
+  misc-const-correctness,
+  misc-definitions-in-headers,
+  misc-misplaced-const,
+  misc-redundant-expression,
+  misc-static-initialization-cycle,
+  misc-unused-alias-decls,
+  misc-unused-using-decls,
+  modernize-deprecated-headers,
+  modernize-redundant-void-arg,
+  modernize-use-bool-literals,
+  modernize-use-default-member-init,
+  modernize-use-equals-default,
+  modernize-use-equals-delete,
+  modernize-use-nullptr,
+  modernize-use-using,
+  performance-*,
+  -performance-enum-size,
+  -performance-no-int-to-ptr,
+  readability-avoid-const-params-in-decls,
+  readability-braces-around-statements,
+  readability-const-return-type,
+  readability-else-after-return,
+  readability-identifier-naming,
+  readability-inconsistent-declaration-parameter-name,
+  readability-magic-numbers,
+  readability-misleading-indentation,
+  readability-non-const-parameter,
+  readability-redundant-control-flow,
+  readability-redundant-declaration,
+  readability-redundant-member-init,
+  readability-redundant-preprocessor,
+  readability-simplify-boolean-expr,
+  readability-static-definition-in-anonymous-namespace
+# Epic: no warnings in a build. Findings fail tools/lint.sh; they are fixed, not silenced.
+WarningsAsErrors: '*'
+# Only the project's own headers: they are the ones with an absolute path under a Source folder.
+HeaderFilterRegex: '^/.*/Source/.*\.h$'
+ExcludeHeaderFilterRegex: '(/Engine/(Source|Plugins|Extras|Binaries)/|/Intermediate/|\.generated\.h$)'
+SystemHeaders: false
+FormatStyle: file
+CheckOptions:
+  # Epic coding standard: PascalCase for types, functions, variables, members and constants; the
+  # F/U/A/I/E/T/b prefixes are checked by tools/lint.sh, since clang-tidy takes one prefix per kind.
+  - { key: readability-identifier-naming.NamespaceCase, value: CamelCase }
+  - { key: readability-identifier-naming.ClassCase, value: CamelCase }
+  - { key: readability-identifier-naming.StructCase, value: CamelCase }
+  - { key: readability-identifier-naming.UnionCase, value: CamelCase }
+  - { key: readability-identifier-naming.EnumCase, value: CamelCase }
+  - { key: readability-identifier-naming.EnumConstantCase, value: CamelCase }
+  - { key: readability-identifier-naming.TypeAliasCase, value: CamelCase }
+  - { key: readability-identifier-naming.TypedefCase, value: CamelCase }
+  - { key: readability-identifier-naming.TemplateParameterCase, value: CamelCase }
+  - { key: readability-identifier-naming.FunctionCase, value: CamelCase }
+  - { key: readability-identifier-naming.MethodCase, value: CamelCase }
+  - { key: readability-identifier-naming.ParameterCase, value: CamelCase }
+  - { key: readability-identifier-naming.VariableCase, value: CamelCase }
+  - { key: readability-identifier-naming.MemberCase, value: CamelCase }
+  - { key: readability-identifier-naming.GlobalConstantCase, value: CamelCase }
+  - { key: readability-identifier-naming.ConstexprVariableCase, value: CamelCase }
+  - { key: readability-identifier-naming.MacroDefinitionCase, value: UPPER_CASE }
+  # A bool variable or member carries the b prefix, with the name after it in PascalCase.
+  - { key: readability-identifier-naming.VariableIgnoredRegexp, value: '^b[A-Z][A-Za-z0-9]*$' }
+  - { key: readability-identifier-naming.MemberIgnoredRegexp, value: '^b[A-Z][A-Za-z0-9]*$' }
+  - { key: readability-identifier-naming.ParameterIgnoredRegexp, value: '^b[A-Z][A-Za-z0-9]*$' }
+  # Handles Unreal passes by value.
+  - { key: performance-unnecessary-value-param.AllowedTypes, value: 'TFunctionRef;TSubclassOf;TObjectPtr;TWeakObjectPtr;TSoftObjectPtr;TSoftClassPtr;TStrongObjectPtr;FName;FGuid' }
+  # No magic numbers: 0, 1, 2 and the common bases are free; every other literal gets a named constant.
+  - { key: readability-magic-numbers.IgnoredIntegerValues, value: '1;2;10' }
+  - { key: readability-magic-numbers.IgnoredFloatingPointValues, value: '0.5;1.0;2.0' }
+  - { key: readability-magic-numbers.IgnorePowersOf2IntegerValues, value: true }
+  - { key: readability-magic-numbers.IgnoreAllFloatingPointValues, value: false }
+  - { key: readability-magic-numbers.IgnoreBitFieldsWidths, value: true }
+  - { key: readability-braces-around-statements.ShortStatementLines, value: 0 }
+  - { key: readability-simplify-boolean-expr.ChainedConditionalReturn, value: false }
+  - { key: misc-const-correctness.AnalyzeValues, value: true }
+  - { key: misc-const-correctness.AnalyzeReferences, value: true }
+  - { key: misc-const-correctness.WarnPointersAsValues, value: false }
+  - { key: modernize-use-default-member-init.UseAssignment, value: true }
+  - { key: bugprone-assert-side-effect.AssertMacros, value: 'check,checkf,verify,verifyf,ensure,ensureMsgf,ensureAlways,ensureAlwaysMsgf,checkSlow,checkfSlow' }
+  - { key: bugprone-assert-side-effect.CheckFunctionCalls, value: false }

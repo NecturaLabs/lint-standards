@@ -1,0 +1,115 @@
+# Managed by lint-standards unreal. Do not edit; update with: lint.py sync.
+# Epic's C++ coding standard (tabs, Allman braces, no column limit), checked with clang-format 23.
+# Derived from the engine's own Engine/Source/Runtime/CorePreciseFP/.clang-format, which carries
+# the Unreal macros; the engine ships no repo-wide file. Run through tools/lint.sh format.
+---
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: c++20
+
+# Tabs for indentation, spaces for alignment, as Epic's standard requires.
+UseTab: ForContinuationAndIndentation
+IndentWidth: 4
+TabWidth: 4
+ContinuationIndentWidth: 4
+AccessModifierOffset: -4
+IndentCaseLabels: true
+IndentCaseBlocks: false
+IndentPPDirectives: None
+IndentExternBlock: NoIndent
+NamespaceIndentation: All
+FixNamespaceComments: false
+
+# Allman: every brace on its own line, a lambda body included; one-line lambdas stay inline.
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterCaseLabel: true
+  AfterClass: true
+  AfterControlStatement: Always
+  AfterEnum: true
+  AfterFunction: true
+  AfterNamespace: true
+  AfterStruct: true
+  AfterUnion: true
+  AfterExternBlock: true
+  BeforeCatch: true
+  BeforeElse: true
+  BeforeLambdaBody: true
+  BeforeWhile: true
+  IndentBraces: false
+  SplitEmptyFunction: false
+  SplitEmptyRecord: false
+  SplitEmptyNamespace: false
+
+# Epic sets no column limit and wraps by hand; 0 keeps the author's line breaks.
+ColumnLimit: 0
+ReflowComments: false
+
+AlignAfterOpenBracket: DontAlign
+AlignOperands: AlignAfterOperator
+AlignTrailingComments: true
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
+AlignConsecutiveMacros: None
+AlignEscapedNewlines: Left
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLambdasOnASingleLine: All
+AllowShortLoopsOnASingleLine: false
+BreakBeforeBinaryOperators: NonAssignment
+BreakBeforeTernaryOperators: true
+BreakConstructorInitializers: BeforeComma
+BreakInheritanceList: BeforeComma
+# BinPackArguments and BinPackParameters (both true) are the LLVM default and deprecated in 23 for PackArguments and
+# PackParameters, so they are left to the base style.
+# clang-format 23 spells the old `false` as Block (FunctionCall is the old `true`).
+Cpp11BracedListStyle: Block
+EmptyLineBeforeAccessModifier: LogicalBlock
+PackConstructorInitializers: CurrentLine
+PointerAlignment: Left
+ReferenceAlignment: Left
+RemoveSemicolon: true
+SpaceBeforeCaseColon: false
+SpacesBeforeTrailingComments: 1
+KeepEmptyLines:
+  AtStartOfBlock: false
+  AtEndOfFile: false
+  AtStartOfFile: false
+MaxEmptyLinesToKeep: 1
+
+# Include order is not sorted: UBT needs the file's own header first and UHT's generated.h last,
+# which a sort cannot guarantee; tools/lint.sh checks both. Blocks are left as written.
+SortIncludes: Never
+IncludeBlocks: Preserve
+
+# Unreal's reflection macros and API export macros must not be read as code to wrap or indent.
+StatementMacros:
+  - UCLASS
+  - USTRUCT
+  - UENUM
+  - UINTERFACE
+  - UPROPERTY
+  - UFUNCTION
+  - UDELEGATE
+  - GENERATED_BODY
+  - GENERATED_UCLASS_BODY
+  - GENERATED_USTRUCT_BODY
+  - GENERATED_IINTERFACE_BODY
+  - DECLARE_LOG_CATEGORY_EXTERN
+  - DEFINE_LOG_CATEGORY
+  - DEFINE_LOG_CATEGORY_STATIC
+  - IMPLEMENT_MODULE
+  - IMPLEMENT_PRIMARY_GAME_MODULE
+  - PRAGMA_DISABLE_DEPRECATION_WARNINGS
+  - PRAGMA_ENABLE_DEPRECATION_WARNINGS
+  - PRAGMA_DISABLE_SHADOW_VARIABLE_WARNINGS
+  - PRAGMA_ENABLE_SHADOW_VARIABLE_WARNINGS
+  - UE_DISABLE_OPTIMIZATION
+  - UE_ENABLE_OPTIMIZATION
+AttributeMacros:
+  - UE_API
+  - FORCEINLINE
+  - FORCENOINLINE

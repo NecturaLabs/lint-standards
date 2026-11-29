@@ -1,0 +1,104 @@
+# C# (the .NET runtime coding style, with block-scoped namespaces since the language is C# 9). Enforced on `dotnet build` by
+# EnforceCodeStyleInBuild and by `dotnet format --verify-no-changes`; the universal whitespace rules are in the common part.
+[*.cs]
+csharp_style_namespace_declarations = block_scoped:warning
+dotnet_sort_system_directives_first = true
+csharp_new_line_before_open_brace = all
+csharp_prefer_braces = true:warning
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_qualification_for_event = false:warning
+dotnet_style_predefined_type_for_locals_parameters_members = true:warning
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+csharp_style_var_for_built_in_types = false:warning
+csharp_style_var_when_type_is_apparent = true:warning
+csharp_style_var_elsewhere = false:warning
+
+# Naming: PascalCase types, members and constants; _camelCase private fields;
+# camelCase parameters and locals; I-prefixed interfaces.
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.i_prefix.required_prefix = I
+dotnet_naming_style.i_prefix.capitalization = pascal_case
+dotnet_naming_rule.interfaces_i_prefix.symbols = interfaces
+dotnet_naming_rule.interfaces_i_prefix.style = i_prefix
+dotnet_naming_rule.interfaces_i_prefix.severity = warning
+
+dotnet_naming_symbols.constants.applicable_kinds = field, local
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_style.pascal.capitalization = pascal_case
+dotnet_naming_rule.constants_pascal.symbols = constants
+dotnet_naming_rule.constants_pascal.style = pascal
+dotnet_naming_rule.constants_pascal.severity = warning
+
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private, private_protected
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel
+dotnet_naming_rule.private_fields_underscore.severity = warning
+
+dotnet_naming_symbols.types_and_members.applicable_kinds = class, struct, enum, delegate, property, method, event, namespace, field
+dotnet_naming_rule.types_and_members_pascal.symbols = types_and_members
+dotnet_naming_rule.types_and_members_pascal.style = pascal
+dotnet_naming_rule.types_and_members_pascal.severity = warning
+
+dotnet_naming_symbols.locals_parameters.applicable_kinds = parameter, local
+dotnet_naming_style.camel.capitalization = camel_case
+dotnet_naming_rule.locals_parameters_camel.symbols = locals_parameters
+dotnet_naming_rule.locals_parameters_camel.style = camel
+dotnet_naming_rule.locals_parameters_camel.severity = warning
+
+# Naming rules (IDE1006) run on build only when the rule itself is a warning; the severities above apply to `dotnet format`.
+dotnet_diagnostic.IDE1006.severity = warning
+
+# Rules that are on in addition to the ones above. Each reports code that is dead or hides a bug.
+# (IDE0005, unused using, is left out: on build it needs GenerateDocumentationFile, which is off, and errors without it.)
+dotnet_diagnostic.IDE0035.severity = warning
+dotnet_diagnostic.IDE0044.severity = warning
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
+dotnet_diagnostic.IDE0059.severity = warning
+dotnet_diagnostic.IDE0060.severity = warning
+dotnet_diagnostic.IDE0079.severity = warning
+# Added 2026-11-17, each reporting a likely bug: a cast to the type the value already has, a switch that does not
+# list every enum member, a comparison with true or false, a discard that discards nothing.
+dotnet_diagnostic.IDE0004.severity = warning
+dotnet_diagnostic.IDE0010.severity = warning
+dotnet_diagnostic.IDE0072.severity = warning
+dotnet_diagnostic.IDE0100.severity = warning
+dotnet_diagnostic.IDE0110.severity = warning
+
+# Analyzer severities. Directory.Build.props runs AnalysisLevel latest-all, which makes every CA rule a build warning; these
+# are the ones turned off, each with its reason. They are the library-design rules (Framework Design Guidelines) that game
+# code breaks on purpose, found on a real project's engine-free assemblies; a project adds its own below with a reason.
+# CA1515: the assemblies are referenced across assembly definitions and by test projects, so their types must be public.
+dotnet_diagnostic.CA1515.severity = none
+# CA1062: nullable reference types are on and the compiler already warns about a null argument; a runtime check on every
+# public entry point of a simulation would cost on hot paths and repeat it.
+dotnet_diagnostic.CA1062.severity = none
+# CA1815: plain-data structs are compared field by field where that is needed; Equals and operators are written when a
+# struct is a dictionary key, not on every struct.
+dotnet_diagnostic.CA1815.severity = none
+# CA1028: enums use byte or ushort underlying types for the wire format and for memory layout.
+dotnet_diagnostic.CA1028.severity = none
+# CA2225: math types are used through their operators; a named Add or Multiply beside each would duplicate them.
+dotnet_diagnostic.CA2225.severity = none
+# CA1002 and CA1819: hot simulation APIs take and return List<T> and arrays so they do not allocate and copy per frame.
+dotnet_diagnostic.CA1002.severity = none
+dotnet_diagnostic.CA1819.severity = none
+# CA1030: a method named Fire or Raise in game code is a command, not the raiser of an event.
+dotnet_diagnostic.CA1030.severity = none
+# CA1003: events use Action and Func delegates, as Unity's own APIs do.
+dotnet_diagnostic.CA1003.severity = none
+# CA1724: a type may share a name with a namespace of the class library; it only clashes where both are imported.
+dotnet_diagnostic.CA1724.severity = none
+# CA2007: Unity's synchronization context runs continuations on the main thread, which game code relies on.
+dotnet_diagnostic.CA2007.severity = none
+# CA1051: serialized and inspector-visible fields are public in Unity code.
+dotnet_diagnostic.CA1051.severity = none
+
+# Test names read as Method_State_Result.
+[Assets/Tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none

@@ -1,0 +1,68 @@
+# cargo-deny configuration: https://embarkstudios.github.io/cargo-deny/
+# Run locally with `cargo deny check`. A seed: the licence list, the advisory ignores and the bans are the
+# project's own; every ignore, exception and ban carries its reason.
+
+[graph]
+all-features = false
+no-default-features = false
+
+[advisories]
+# A yanked version is withdrawn by its author, usually for a defect, so it fails the check.
+yanked = "deny"
+# Unmaintained and unsound advisories in any dependency, not only in the workspace's own (the
+# defaults are `all` and `workspace`).
+unmaintained = "all"
+unsound = "all"
+# An ignore that no dependency triggers any more is stale and fails the check, so the list shrinks.
+unused-ignored-advisory = "deny"
+# One entry per advisory the project accepts, with the reason (and an `expiry` date where the fix is
+# known):
+# ignore = [
+#   { id = "RUSTSEC-0000-0000", reason = "only a build-time dependency reads untrusted input" },
+# ]
+ignore = []
+
+[licenses]
+confidence-threshold = 0.9
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "MPL-2.0",
+  "CC0-1.0",
+  "BSL-1.0",
+]
+# A crate whose licence is not in the list needs its own entry with the reason:
+# [[licenses.exceptions]]
+# crate = "some-crate"
+# allow = ["CDLA-Permissive-2.0"]  # data licence of the bundled certificates
+
+# Workspace crates with `publish = false` are private and are not checked for a licence.
+[licenses.private]
+ignore = true
+
+[bans]
+# Two versions of one crate are reported, not failed: they come from the dependencies' own pins, which
+# only an upstream release fixes (the same reason clippy's `multiple_crate_versions` is allowed). Add
+# a `skip` entry with a reason for one that is accepted, or set `deny` where the tree is small enough.
+multiple-versions = "warn"
+wildcards = "deny"
+# Workspace path dependencies (sibling crates) are not wildcards in the crates.io sense.
+allow-wildcard-paths = true
+highlight = "all"
+# A crate the project must never depend on, with the replacement:
+# deny = [
+#   { crate = "openssl-sys", reason = "TLS goes through rustls" },
+# ]
+deny = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

@@ -1,0 +1,710 @@
+// Managed by lint-standards typescript. Do not edit; project changes go in <package>/biome.json. Update with: lint.py sync.
+//
+// Every stable Biome rule at "error", each rule turned "off" with its reason on the line above, and
+// the nursery rules chosen one by one. Written for Biome 2.6.x; rule docs are at
+// https://biomejs.dev/linter/rules/ . Nursery rules are experimental: Biome may rename, move or
+// change one in any release, so after a Biome bump the bundle (never the project copy) is
+// regenerated with lint/typescript/gen-biome.py and its diff read.
+// Generated from Biome 2.6.7.
+{
+  // This file is read through `extends`, never as a project root. Without `false`, Biome reads a
+  // package whose root contains `.lint/` as two root configurations and stops.
+  "root": false,
+  "files": {
+    // A file type Biome has no parser for is skipped, not an error.
+    "ignoreUnknown": true
+  },
+  "json": {
+    // Tool configuration is JSON with comments: pyrightconfig.json and the other managed files
+    // carry their "Managed by" line in a comment.
+    "parser": { "allowComments": true }
+  },
+  // YAML and Markdown are left to their own tools (see the README): Biome would rewrite the files
+  // other bundles ship, such as the Unreal `.clang-tidy` and its rules document.
+  "yaml": { "formatter": { "enabled": false }, "linter": { "enabled": false } },
+  "markdown": { "formatter": { "enabled": false }, "linter": { "enabled": false } },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100,
+    "lineEnding": "lf"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "semicolons": "always",
+      "trailingCommas": "all"
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": { "source": { "organizeImports": "on" } }
+  },
+
+  "linter": {
+    "enabled": true,
+    "domains": {
+      "drizzle": "none",
+      "next": "none",
+      "playwright": "none",
+      "qwik": "none",
+      "reactNative": "none",
+      "solid": "none",
+      "turborepo": "none",
+      "vue": "none"
+    },
+    "rules": {
+      // Every rule is listed so its severity is "error": most rules default to warn or info, and `biome ci`
+      // passes on those. `preset: "all"` is the ratchet: a rule a later Biome adds to the stable groups
+      // runs at its default severity until this file lists it.
+      "preset": "all",
+
+      // ---- Accessibility (JSX and HTML; applies only where such markup exists)
+      "a11y": {
+        "noAccessKey": "error",
+        "noAmbiguousAnchorText": "error",
+        "noAriaHiddenOnFocusable": "error",
+        "noAriaUnsupportedElements": "error",
+        "noAutofocus": "error",
+        "noDistractingElements": "error",
+        "noHeaderScope": "error",
+        "noInteractiveElementToNoninteractiveRole": "error",
+        "noLabelWithoutControl": "error",
+        "noNoninteractiveElementInteractions": "error",
+        "noNoninteractiveElementToInteractiveRole": "error",
+        "noNoninteractiveTabindex": "error",
+        "noPositiveTabindex": "error",
+        "noRedundantAlt": "error",
+        "noRedundantRoles": "error",
+        "noStaticElementInteractions": "error",
+        "noSvgWithoutTitle": "error",
+        "useAltText": "error",
+        "useAnchorContent": "error",
+        "useAriaActivedescendantWithTabindex": "error",
+        "useAriaPropsForRole": "error",
+        "useAriaPropsSupportedByRole": "error",
+        "useButtonType": "error",
+        "useFocusableInteractive": "error",
+        "useGenericFontNames": "error",
+        "useHeadingContent": "error",
+        "useHtmlLang": "error",
+        "useIframeTitle": "error",
+        "useKeyWithClickEvents": "error",
+        "useKeyWithMouseEvents": "error",
+        "useMediaCaption": "error",
+        "useSemanticElements": "error",
+        "useValidAnchor": "error",
+        "useValidAriaProps": "error",
+        "useValidAriaRole": "error",
+        "useValidAriaValues": "error",
+        "useValidAutocomplete": "error",
+        "useValidLang": "error"
+      },
+
+      // ---- Complexity
+      "complexity": {
+        "noAdjacentSpacesInRegex": "error",
+        "noArguments": "error",
+        "noBannedTypes": "error",
+        "noCommaOperator": "error",
+        "noDivRegex": "error",
+        "noEmptyTypeParameters": "error",
+        "noExcessiveCognitiveComplexity": "error",
+        // Off: A React component or a test `describe` callback is one long function by design; noExcessiveCognitiveComplexity measures what matters.
+        "noExcessiveLinesPerFunction": "off",
+        "noExcessiveNestedCallbacks": "error",
+        "noExcessiveNestedTestSuites": "error",
+        "noExcessiveSelectorClasses": "error",
+        "noExtraBooleanCast": "error",
+        "noFlatMapIdentity": "error",
+        "noForEach": "error",
+        "noImplicitCoercions": "error",
+        "noImportantStyles": "error",
+        "noRedundantDefaultExport": "error",
+        "noStaticOnlyClass": "error",
+        "noThisInStatic": "error",
+        "noUnnecessaryTemplateExpression": "error",
+        "noUselessCatch": "error",
+        "noUselessCatchBinding": "error",
+        "noUselessConstructor": "error",
+        "noUselessContinue": "error",
+        "noUselessEmptyExport": "error",
+        "noUselessEscapeInRegex": "error",
+        "noUselessFragments": "error",
+        "noUselessLabel": "error",
+        "noUselessLoneBlockStatements": "error",
+        "noUselessRename": "error",
+        "noUselessReturn": "error",
+        "noUselessStringConcat": "error",
+        "noUselessStringRaw": "error",
+        "noUselessSwitchCase": "error",
+        "noUselessTernary": "error",
+        "noUselessThisAlias": "error",
+        "noUselessTypeConstraint": "error",
+        "noUselessUndefined": "error",
+        "noUselessUndefinedInitialization": "error",
+        // Off: `void promise` is how a deliberately unawaited promise is marked for noFloatingPromises.
+        "noVoid": "off",
+        "useArrayFind": "error",
+        "useArraySome": "error",
+        "useArrowFunction": "error",
+        "useDateNow": "error",
+        "useFlatMap": "error",
+        "useIndexOf": "error",
+        "useLiteralKeys": "error",
+        "useMathMinMax": "error",
+        "useMaxParams": "error",
+        "useNumericLiterals": "error",
+        "useOptionalChain": "error",
+        "useRegexLiterals": "error",
+        "useRegexpTest": "error",
+        "useSimpleNumberKeys": "error",
+        // Off: Its De Morgan rewrites (`!a || !b` into `!(a && b)`) are not simpler.
+        "useSimplifiedLogicExpression": "off",
+        "useWhile": "error"
+      },
+
+      // ---- Correctness
+      "correctness": {
+        "noChildrenProp": "error",
+        "noComponentHookFactories": "error",
+        "noConstAssign": "error",
+        "noConstantCondition": "error",
+        "noConstantMathMinMaxClamp": "error",
+        "noConstructorReturn": "error",
+        "noDuplicateArgumentNames": "error",
+        "noDuplicateAttributes": "error",
+        "noDuplicateEnumValueNames": "error",
+        "noDuplicateFieldDefinitionNames": "error",
+        "noDuplicateInputFieldNames": "error",
+        "noDuplicateVariableNames": "error",
+        "noEmptyCharacterClassInRegex": "error",
+        "noEmptyPattern": "error",
+        "noGlobalDirnameFilename": "error",
+        "noGlobalObjectCalls": "error",
+        "noInnerDeclarations": "error",
+        "noInvalidBuiltinInstantiation": "error",
+        "noInvalidConstructorSuper": "error",
+        "noInvalidDirectionInLinearGradient": "error",
+        "noInvalidGridAreas": "error",
+        "noInvalidPositionAtImportRule": "error",
+        "noInvalidUseBeforeDeclaration": "error",
+        "noJsxNamespace": "error",
+        "noMissingVarFunction": "error",
+        "noNestedComponentDefinitions": "error",
+        // Off: Fires on every `node:` import: right for a browser-only package, wrong for scripts and servers. A browser package turns it on in its biome.json.
+        "noNodejsModules": "off",
+        "noNonoctalDecimalEscape": "error",
+        "noPrecisionLoss": "error",
+        "noPrivateImports": "error",
+        // Off: `process` is the Node and Bun runtime global; importing it from `node:process` adds noise without protection.
+        "noProcessGlobal": "off",
+        "noReactPropAssignments": "error",
+        "noRenderReturnValue": "error",
+        "noRestrictedElements": "error",
+        "noSelfAssign": "error",
+        "noSetterReturn": "error",
+        "noStringCaseMismatch": "error",
+        "noSwitchDeclarations": "error",
+        "noUndeclaredDependencies": "error",
+        // Off: tsc is authoritative (TS2304) and knows ambient types; Biome does not (`Bun`, Vite defines) and reports them.
+        "noUndeclaredVariables": "off",
+        "noUnknownFunction": "error",
+        "noUnknownMediaFeatureName": "error",
+        "noUnknownProperty": "error",
+        "noUnknownPseudoClass": "error",
+        "noUnknownPseudoElement": "error",
+        "noUnknownTypeSelector": "error",
+        "noUnknownUnit": "error",
+        "noUnmatchableAnbSelector": "error",
+        "noUnreachable": "error",
+        "noUnreachableSuper": "error",
+        // Off: Its resolver does not follow `export { x } from "pkg"` re-exports and reports them as missing; tsc reports real unresolved imports (TS2307, TS2305).
+        "noUnresolvedImports": "off",
+        "noUnsafeFinally": "error",
+        "noUnsafeOptionalChaining": "error",
+        "noUnusedFunctionParameters": "error",
+        "noUnusedImports": "error",
+        "noUnusedInstantiation": "error",
+        "noUnusedLabels": "error",
+        "noUnusedPrivateClassMembers": "error",
+        "noUnusedVariables": "error",
+        "noVoidElementsWithChildren": "error",
+        "noVoidTypeReturn": "error",
+        "useExhaustiveDependencies": "error",
+        "useGraphqlNamedOperations": "error",
+        "useHookAtTopLevel": "error",
+        "useImageSize": "error",
+        // Off: Wants `.js` on relative imports, which `moduleResolution: bundler` (Vite, Bun) does not need. A Node-native ESM package turns it on in its biome.json.
+        "useImportExtensions": "off",
+        "useIsNan": "error",
+        // Off: Vite and Bun import JSON without `with { type: "json" }`. A Node-native ESM package turns it on in its biome.json.
+        "useJsonImportAttributes": "off",
+        "useJsxKeyInIterable": "error",
+        "useLoneAnonymousOperation": "error",
+        "useParseIntRadix": "error",
+        "useReactAsyncServerFunction": "error",
+        "useSingleJsDocAsterisk": "error",
+        "useUniqueElementIds": "error",
+        "useValidForDirection": "error",
+        "useValidTypeof": "error",
+        "useYield": "error"
+      },
+
+      // ---- Performance
+      "performance": {
+        "noAccumulatingSpread": "error",
+        // Off: Sequential awaiting is often required (ordering, rate limits, back-pressure); parallelising is a design decision, not a defect.
+        "noAwaitInLoops": "off",
+        "noBarrelFile": "error",
+        // Off: With exactOptionalPropertyTypes an optional property cannot be set to undefined, so `delete` is the only way to clear it.
+        "noDelete": "off",
+        "noDynamicNamespaceImportAccess": "error",
+        // Off: Inline arrow functions in JSX props are the React idiom; the cost the rule cites does not show in practice.
+        "noJsxPropsBind": "off",
+        // Off: `import * as` is the documented form for several libraries (zod, path, Sentry) and tree-shakes in current bundlers.
+        "noNamespaceImport": "off",
+        "noReExportAll": "error",
+        "noSyncScripts": "error",
+        "useDomNodeTextContent": "error",
+        // Off: Engines compile a regex literal once per call site; hoisting buys nothing measurable and separates a pattern from its use.
+        "useTopLevelRegex": "off"
+      },
+
+      // ---- Security
+      "security": {
+        "noBlankTarget": "error",
+        "noDangerouslySetInnerHtml": "error",
+        "noDangerouslySetInnerHtmlWithChildren": "error",
+        "noGlobalEval": "error",
+        "noScriptUrl": "error",
+        // Off: Entropy heuristic with no allow-list: it flags CSS selectors, Japanese text and test strings. Secret scanning belongs to a dedicated scanner.
+        "noSecrets": "off",
+        "useIframeSandbox": "error"
+      },
+
+      // ---- Style
+      "style": {
+        "noCommonJs": "error",
+        // Off: A `continue` guard clause is clearer than nesting the loop body.
+        "noContinue": "off",
+        // Off: Vite, Astro, Svelte and ESLint configs, lazy routes and framework pages require a default export.
+        "noDefaultExport": "off",
+        "noDescendingSpecificity": "error",
+        "noDoneCallback": "error",
+        "noEnum": "error",
+        "noExcessiveClassesPerFile": "error",
+        // Off: A line count says nothing about cohesion; test files and data tables are long.
+        "noExcessiveLinesPerFile": "off",
+        "noExportedImports": "error",
+        // Off: Design tokens in CSS are hex.
+        "noHexColors": "off",
+        // Off: `<Input disabled />` is the JSX idiom, and useConsistentCurlyBraces would fight the explicit form.
+        "noImplicitBoolean": "off",
+        // Option: `i++` in a for-loop header is the idiom the rule's own docs allow.
+        "noIncrementDecrement": {
+          "level": "error",
+          "options": { "allowForLoopAfterthoughts": true }
+        },
+        "noInferrableTypes": "error",
+        // Off: Dynamic values (computed widths, CSS variables) have no other place in React; static styles belong in CSS and review catches them.
+        "noInlineStyles": "off",
+        // Off: An i18n rule; these are private English-only tools.
+        "noJsxLiterals": "off",
+        // Off: Flags every literal in layout, maths and table code; not a defect class.
+        "noMagicNumbers": "off",
+        "noMultiAssign": "error",
+        "noMultilineString": "error",
+        "noNamespace": "error",
+        "noNegationElse": "error",
+        "noNestedTernary": "error",
+        "noNonNullAssertion": "error",
+        "noParameterAssign": "error",
+        "noParameterProperties": "error",
+        // Off: Configuration is read from the environment at the edge of Node and Bun programs.
+        "noProcessEnv": "off",
+        "noRestrictedGlobals": "error",
+        "noRestrictedImports": "error",
+        "noRestrictedTypes": "error",
+        "noRootType": "error",
+        "noShoutyConstants": "error",
+        "noSubstr": "error",
+        // Off: Ternaries are idiomatic in expressions and JSX; noNestedTernary stays on.
+        "noTernary": "off",
+        "noTopLevelLiterals": "error",
+        "noUnusedTemplateLiteral": "error",
+        "noUselessElse": "error",
+        "noValueAtRule": "error",
+        "noYodaExpression": "error",
+        "useArrayLiterals": "error",
+        "useAsConstAssertion": "error",
+        "useAtIndex": "error",
+        "useBlockStatements": "error",
+        "useCollapsedElseIf": "error",
+        "useCollapsedIf": "error",
+        "useComponentExportOnlyModules": "error",
+        // Option: `T[]` over `Array<T>`, as the projects already write it.
+        "useConsistentArrayType": { "level": "error", "options": { "syntax": "shorthand" } },
+        "useConsistentArrowReturn": "error",
+        "useConsistentBuiltinInstantiation": "error",
+        "useConsistentCurlyBraces": "error",
+        "useConsistentEnumValueType": "error",
+        "useConsistentGraphqlDescriptions": "error",
+        "useConsistentMemberAccessibility": "error",
+        "useConsistentMethodSignatures": "error",
+        "useConsistentObjectDefinitions": "error",
+        // Off: `it` and `test` are interchangeable in bun, vitest and Playwright, and projects mix them.
+        "useConsistentTestIt": "off",
+        "useConsistentTypeDefinitions": "error",
+        "useConst": "error",
+        "useDefaultParameterLast": "error",
+        // Off: A `default` defeats TypeScript's exhaustiveness check; useExhaustiveSwitchCases (type-aware) replaces it.
+        "useDefaultSwitchClause": "off",
+        "useDeprecatedReason": "error",
+        // Off: Taste: its rewrites are often longer than the code they replace.
+        "useDestructuring": "off",
+        "useDomQuerySelector": "error",
+        "useEnumInitializers": "error",
+        "useErrorCause": "error",
+        "useExplicitLengthCheck": "error",
+        "useExponentiationOperator": "error",
+        "useExportType": "error",
+        // Off: `export const` and `export function` are written where they are declared; the rule bans exactly that.
+        "useExportsLast": "off",
+        // Option: kebab-case modules and PascalCase components both occur; snake_case and mixed names are what it catches.
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": { "filenameCases": ["camelCase", "kebab-case", "PascalCase"] }
+        },
+        "useForOf": "error",
+        "useFragmentSyntax": "error",
+        // Off: `window` is the correct, readable name in browser code.
+        "useGlobalThis": "off",
+        "useGraphqlNamingConvention": "error",
+        "useGroupedAccessorPairs": "error",
+        "useImportType": "error",
+        "useImportsFirst": "error",
+        "useInputName": "error",
+        "useLiteralEnumMembers": "error",
+        "useLoneExecutableDefinition": "error",
+        // Off: Positional groups are fine in short regexes; named groups are noise there.
+        "useNamedCaptureGroup": "off",
+        // Off: Wire formats, game data and platform names do not follow one case; it needs a per-project convention, so a project that has one turns it on.
+        "useNamingConvention": "off",
+        "useNodeAssertStrict": "error",
+        "useNodejsImportProtocol": "error",
+        "useNumberNamespace": "error",
+        // Off: Churn on hex masks, ids and data tables for no defect prevented.
+        "useNumericSeparators": "off",
+        "useObjectSpread": "error",
+        "useReactFunctionComponents": "error",
+        "useReadonlyClassProperties": "error",
+        "useReduceTypeParameter": "error",
+        "useSelfClosingElements": "error",
+        "useShorthandAssign": "error",
+        "useShorthandFunctionType": "error",
+        "useSingleVarDeclarator": "error",
+        "useSpreadOverApply": "error",
+        "useSymbolDescription": "error",
+        "useTemplate": "error",
+        "useTestHooksInOrder": "error",
+        "useTestHooksOnTop": "error",
+        "useThisInClassMethods": "error",
+        "useThrowNewError": "error",
+        "useThrowOnlyError": "error",
+        "useTrimStartEnd": "error",
+        "useUnicodeRegex": "error",
+        "useUnifiedTypeSignatures": "error",
+        "useVarsOnTop": "error"
+      },
+
+      // ---- Suspicious code
+      "suspicious": {
+        "noAlert": "error",
+        "noApproximativeNumericConstant": "error",
+        "noArrayIndexKey": "error",
+        "noAssignInExpressions": "error",
+        "noAsyncPromiseExecutor": "error",
+        "noBiomeFirstException": "error",
+        // Off: Binary formats, bit flags and hashing use them on purpose; tsc's types catch an `&` written for `&&`.
+        "noBitwiseOperators": "off",
+        "noCatchAssign": "error",
+        "noClassAssign": "error",
+        "noCommentText": "error",
+        "noCompareNegZero": "error",
+        "noConditionalExpect": "error",
+        "noConfusingLabels": "error",
+        "noConfusingVoidType": "error",
+        // Option: warn, error and info are the logging channels; console.log is debugging output. A CLI package turns the rule off in an override.
+        "noConsole": { "level": "error", "options": { "allow": ["warn", "error", "info"] } },
+        "noConstEnum": "error",
+        "noConstantBinaryExpressions": "error",
+        "noControlCharactersInRegex": "error",
+        "noDebugger": "error",
+        "noDeprecatedImports": "error",
+        "noDeprecatedMediaType": "error",
+        "noDocumentCookie": "error",
+        "noDoubleEquals": "error",
+        "noDuplicateAtImportRules": "error",
+        "noDuplicateCase": "error",
+        "noDuplicateClassMembers": "error",
+        "noDuplicateCustomProperties": "error",
+        "noDuplicateDependencies": "error",
+        "noDuplicateElseIf": "error",
+        "noDuplicateEnumValues": "error",
+        "noDuplicateFields": "error",
+        "noDuplicateFontNames": "error",
+        "noDuplicateGraphqlOperationName": "error",
+        "noDuplicateJsxProps": "error",
+        "noDuplicateObjectKeys": "error",
+        "noDuplicateParameters": "error",
+        "noDuplicateProperties": "error",
+        "noDuplicateSelectors": "error",
+        "noDuplicateSelectorsKeyframeBlock": "error",
+        "noDuplicateTestHooks": "error",
+        "noDuplicatedSpreadProps": "error",
+        "noEmptyBlock": "error",
+        "noEmptyBlockStatements": "error",
+        "noEmptyInterface": "error",
+        "noEmptyObjectKeys": "error",
+        "noEmptySource": "error",
+        // Off: `x == null` is the accepted null-or-undefined test and noDoubleEquals allows it (ignoreNull); the two rules contradict each other.
+        "noEqualsToNull": "off",
+        "noEvolvingTypes": "error",
+        "noExplicitAny": "error",
+        "noExportsInTest": "error",
+        "noExtraNonNullAssertion": "error",
+        "noFallthroughSwitchClause": "error",
+        "noFocusedTests": "error",
+        "noForIn": "error",
+        "noFunctionAssign": "error",
+        "noGlobalAssign": "error",
+        "noGlobalIsFinite": "error",
+        "noGlobalIsNan": "error",
+        "noIdenticalTestTitle": "error",
+        "noImplicitAnyLet": "error",
+        "noImportAssign": "error",
+        "noImportCycles": "error",
+        "noImportantInKeyframe": "error",
+        "noIrregularWhitespace": "error",
+        "noJsxLeakedDollar": "error",
+        "noLabelVar": "error",
+        // Off: Not type-aware: it flags every non-boolean `x && <jsx>`, including the string, object and function operands this code uses, which cannot leak a `0`.
+        "noLeakedRender": "off",
+        "noLoopFunc": "error",
+        "noMisleadingCharacterClass": "error",
+        "noMisleadingInstantiator": "error",
+        "noMisplacedAssertion": "error",
+        "noMisrefactoredShorthandAssign": "error",
+        "noNestedPromises": "error",
+        "noNonNullAssertedOptionalChain": "error",
+        "noOctalEscape": "error",
+        "noParametersOnlyUsedInRecursion": "error",
+        "noProto": "error",
+        "noPrototypeBuiltins": "error",
+        "noQuickfixBiome": "error",
+        "noReactForwardRef": "error",
+        "noReactStringRefs": "error",
+        "noRedeclare": "error",
+        "noRedundantUseStrict": "error",
+        "noReturnAssign": "error",
+        "noSelfCompare": "error",
+        "noShadow": "error",
+        "noShadowRestrictedNames": "error",
+        "noShorthandPropertyOverrides": "error",
+        "noSkippedTests": "error",
+        "noSparseArray": "error",
+        "noSuspiciousSemicolonInJsx": "error",
+        "noTemplateCurlyInString": "error",
+        "noThenProperty": "error",
+        "noTsIgnore": "error",
+        "noUnassignedVariables": "error",
+        "noUnknownAtRules": "error",
+        "noUnknownAttribute": "error",
+        "noUnnecessaryConditions": "error",
+        "noUnsafeDeclarationMerging": "error",
+        "noUnsafeNegation": "error",
+        "noUntrustedLicenses": "error",
+        "noUnusedExpressions": "error",
+        "noUselessEscapeInString": "error",
+        "noUselessRegexBackrefs": "error",
+        "noVar": "error",
+        "noWith": "error",
+        "useAdjacentOverloadSignatures": "error",
+        "useArraySortCompare": "error",
+        "useAwait": "error",
+        // Option: Our UIs run in evergreen browsers; `newly` still reports features that are not in all three engines yet.
+        "useBaseline": { "level": "error", "options": { "available": "newly" } },
+        "useBiomeIgnoreFolder": "error",
+        "useDefaultSwitchClauseLast": "error",
+        "useDeprecatedDate": "error",
+        "useErrorMessage": "error",
+        "useExpect": "error",
+        "useGetterReturn": "error",
+        "useGoogleFontDisplay": "error",
+        "useGuardForIn": "error",
+        "useIsArray": "error",
+        "useIterableCallbackReturn": "error",
+        "useNamespaceKeyword": "error",
+        "useNumberToFixedDigitsArgument": "error",
+        "useRequiredScripts": "error",
+        "useStaticResponseMethods": "error",
+        "useStrictMode": "error"
+      },
+
+      // ---- Nursery, chosen one by one. Experimental. The type-aware ones use Biome's own inference, not tsc's.
+      "nursery": {
+        "noAccidentalBitwiseOperators": "error",
+        "noArgumentsCallerOrCallee": "error",
+        "noArrayMethodsOnArguments": "error",
+        "noAsyncPromiseFinally": "error",
+        "noAwaitInPromiseMethods": "error",
+        "noBaseToString": "error",
+        "noBooleanSortComparator": "error",
+        "noChainedComparison": "error",
+        "noConstantComparisons": "error",
+        "noDoubleComparison": "error",
+        "noDuplicateTypeConstituents": "error",
+        "noErasingOperation": "error",
+        "noExtendNative": "error",
+        "noFloatingPromises": "error",
+        "noImpliedEval": "error",
+        "noInvalidFetchOptions": "error",
+        "noInvalidPropertyInitValue": "error",
+        "noInvalidRemoveEventListener": "error",
+        "noJsonUnsafeValues": "error",
+        "noLateEventControl": "error",
+        "noMeaninglessVoidOperator": "error",
+        "noMismatchedMapKey": "error",
+        "noMisplacedListElements": "error",
+        "noMissingThrow": "error",
+        "noMisusedPromises": "error",
+        "noNegationInEqualityCheck": "error",
+        "noNewArray": "error",
+        "noNewRequire": "error",
+        "noNonScalableViewport": "error",
+        "noNumberArgumentOutOfRange": "error",
+        "noObjectConstructor": "error",
+        "noObsoleteAttributes": "error",
+        "noObsoleteTags": "error",
+        "noOctal": "error",
+        "noPathConcat": "error",
+        "noPseudoElementInFunctionalPseudoClass": "error",
+        "noReactDirectStateMutation": "error",
+        "noRedundantTypeConstituents": "error",
+        "noReturnArrayPush": "error",
+        "noReturnInFinally": "error",
+        "noSelfImport": "error",
+        "noSelfNestedLayer": "error",
+        "noSinglePromiseInPromiseMethods": "error",
+        "noSubtractionComparison": "error",
+        "noUninvokedArrayCallback": "error",
+        "noUnmodifiedLoopCondition": "error",
+        "noUnnecessaryStringTrim": "error",
+        "noUnresolvedDefaultImport": "error",
+        "noUnsafeIframeSandbox": "error",
+        "noUnsafePlusOperands": "error",
+        "noUnsafeReturn": "error",
+        "noUnsafeUnaryMinus": "error",
+        "noUselessAssignment": "error",
+        "noUselessAwait": "error",
+        "noUselessCall": "error",
+        "noUselessDateGetTime": "error",
+        "noUselessFallbackInSpread": "error",
+        "noUselessLengthCheck": "error",
+        "noUselessParameterPropertyAssignment": "error",
+        "noUselessQualifier": "error",
+        "noUselessRecursion": "error",
+        "noUselessSplice": "error",
+        "noUselessSpread": "error",
+        "noUselessTypeAssertion": "error",
+        "noUselessTypeConversion": "error",
+        "noXorAsExponentiation": "error",
+        "useAccessorPairs": "error",
+        "useAwaitThenable": "error",
+        "useBigintLiterals": "error",
+        "useConsistentTupleLabels": "error",
+        "useDisposables": "error",
+        "useExhaustiveSwitchCases": "error",
+        "useFlatMathMinMax": "error",
+        "useGlobalRegexInMatchAll": "error",
+        "useGlobalRegexInReplaceAll": "error",
+        "useIncludes": "error",
+        // Option: `||` on a string deliberately treats the empty string as missing.
+        "useNullishCoalescing": {
+          "level": "error",
+          "options": { "ignorePrimitives": { "string": true } }
+        },
+        "useObjectFromEntries": "error",
+        "usePromiseRejectErrors": "error",
+        "useRegexpExec": "error",
+        "useSetSize": "error",
+        "useSimplifiedBooleanReturn": "error",
+        "useStringStartsEndsWith": "error",
+        "useUnaryMinus": "error",
+        "useValidCharacterComparison": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      // Test files: the escape hatches below are allowed there (reason on each).
+      "includes": [
+        "**/*.test.*",
+        "**/*.spec.*",
+        "**/test/**",
+        "**/tests/**",
+        "**/__tests__/**",
+        "**/e2e/**"
+      ],
+      "linter": {
+        "rules": {
+          "nursery": {
+            // Off in tests: Returning an `any` fixture field from a helper is the same loose read.
+            "noUnsafeReturn": "off"
+          },
+          "style": {
+            // Off in tests: A test asserts on a value it has just built or read; `!` after the assertion is the shorthand.
+            "noNonNullAssertion": "off"
+          },
+          "suspicious": {
+            // Off in tests: A fixture or a parsed JSON response is read loosely; the assertion on it is the check.
+            "noExplicitAny": "off",
+            // Off in tests: No-op mock callbacks are normal in tests.
+            "noEmptyBlockStatements": "off",
+            // Off in tests: Async mocks and Playwright callbacks stand in for Promise-returning APIs without awaiting anything.
+            "useAwait": "off"
+          }
+        }
+      }
+    },
+    {
+      // Playwright rules, named at error only where Playwright specs live.
+      "includes": ["**/e2e/**", "**/*.e2e.*"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noPlaywrightUselessAwait": "error"
+          },
+          "correctness": {
+            "noPlaywrightMissingAwait": "error",
+            "usePlaywrightValidDescribeCallback": "error"
+          },
+          "style": {
+            "noPlaywrightElementHandle": "error",
+            "noPlaywrightEval": "error",
+            "noPlaywrightWaitForSelector": "error"
+          },
+          "suspicious": {
+            "noPlaywrightForceOption": "error",
+            "noPlaywrightNetworkidle": "error",
+            "noPlaywrightPagePause": "error",
+            "noPlaywrightWaitForNavigation": "error",
+            "noPlaywrightWaitForTimeout": "error"
+          }
+        }
+      }
+    }
+  ]
+}

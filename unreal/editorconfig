@@ -1,0 +1,6 @@
+# Unreal: Epic's coding standard indents C++ and C# (Build.cs, Target.cs) with tabs, four wide; the editor itself writes
+# project and plugin descriptors with tabs, so a formatter that disagreed would rewrite them on every save.
+[*.{cpp,h,hpp,inl,cs,uproject,uplugin}]
+indent_style = tab
+indent_size = 4
+tab_width = 4
