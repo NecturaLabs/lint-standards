@@ -5,6 +5,7 @@
     lint.py check   --target DIR            exit 1 and list each managed file that is missing or different
     lint.py sync    --target DIR [--dry-run]  rewrite the managed files of the recorded bundles
     lint.py status  --root DIR              every repository under DIR with a .lint/bundles: in step or behind
+    lint.py migrate-ty --target DIR [--dry-run]  move a project's Python type check from pyright to ty
     lint.py list    [<bundle>]
 
 Each bundle's MANIFEST has one tab-separated line per file: `source  destination  mode  kind`.
@@ -22,12 +23,15 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import io
 import json
 import os
 import posixpath
 import re
 import shutil
+import subprocess
 import sys
+import tokenize
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -345,6 +349,121 @@ def cmd_sync(a: argparse.Namespace) -> int:
     return 0
 
 
+PYRIGHT_IGNORE = re.compile(r"[ \t]*#[ \t]*pyright:[ \t]*ignore(?:\[([^\]]*)\])?")
+PYRIGHT_FILE_COMMENT = re.compile(r"#[ \t]*pyright:[ \t]*(?!ignore\b)\S")
+TYPE_IGNORE = re.compile(r"#[ \t]*type:[ \t]*ignore\b")
+MENTION_LIMIT = 40
+
+
+def tracked_files(target: Path) -> list[str]:
+    """The files git tracks in the target, relative to it."""
+    try:
+        out = subprocess.run(["git", "-C", str(target), "ls-files", "-z"], capture_output=True, check=True)  # noqa: S607
+    except (OSError, subprocess.CalledProcessError) as e:
+        raise UsageError(f"{target}: cannot list tracked files with git: {e}") from e
+    return [f for f in out.stdout.decode("utf-8").split("\0") if f and not f.startswith(".lint-backup/")]
+
+
+def strip_pyright_ignores(text: str) -> tuple[str, list[tuple[int, str]]]:
+    """The source without its `# pyright: ignore[...]` comments, and (line, rules) for each one removed."""
+    lines = text.splitlines(keepends=True)
+    removed: list[tuple[int, str]] = []
+    for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+        if tok.type != tokenize.COMMENT:
+            continue
+        row, col = tok.start
+        found = list(PYRIGHT_IGNORE.finditer(tok.string))
+        if not found:
+            continue
+        removed += [(row, (m.group(1) or "").strip()) for m in found]
+        rest = PYRIGHT_IGNORE.sub("", tok.string).strip()
+        line = lines[row - 1]
+        body = line.rstrip("\r\n")
+        ending = line[len(body) :]
+        code = body[:col]
+        if code.strip():
+            lines[row - 1] = code.rstrip() + (f"  {rest}" if rest else "") + ending
+        else:
+            lines[row - 1] = f"{code}{rest}{ending}" if rest else ""
+    return "".join(lines), removed
+
+
+def pyright_config_notes(path: Path) -> list[str]:
+    """What the project's pyrightconfig.json said, for the owner to carry into ty.toml by hand."""
+    try:
+        data = json.loads(re.sub(r"^\s*//.*$", "", path.read_text(encoding="utf-8"), flags=re.MULTILINE))
+    except (OSError, ValueError):
+        return [f"{path.name}: could not be read as JSON; port its settings by hand"]
+    notes = []
+    if "exclude" in data:
+        notes.append(f"exclude {data['exclude']}: add the paths ty does not skip already to [src] exclude in ty.toml")
+    if "pythonVersion" in data:
+        notes.append(f"pythonVersion {data['pythonVersion']}: set [environment] python-version in ty.toml if it is above 3.11")
+    others = sorted(set(data) - {"extends", "include", "exclude", "pythonVersion"})
+    if others:
+        notes.append(f"other keys {', '.join(others)}: pyright-only; map them with python/README.md or drop them")
+    return notes
+
+
+def cmd_migrate_ty(a: argparse.Namespace) -> int:
+    """Move a project from pyright to ty: managed files, the seed, the comments, the old config files."""
+    target, rec, wants = load(a.target)
+    if "python" not in rec.bundles:
+        raise UsageError(f"{target}: the python bundle is not recorded (lint.py install python --target {target})")
+    verb = "would " if a.dry_run else ""
+    cmd_sync(a)
+    for w in (w for w in wants if w.kind == "seed" and w.src == "project-ty.toml"):
+        if (target / w.dest).exists():
+            print(f"keep     {w.dest} (exists; check that its settings sit in ty's own tables)")
+        else:
+            print(f"{verb}install  {w.dest}")
+            if not a.dry_run:
+                put(target, w)
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    for dest in (".lint/pyrightconfig.json", "pyrightconfig.json"):
+        if not (target / dest).is_file():
+            continue
+        for note in pyright_config_notes(target / dest) if dest == "pyrightconfig.json" else []:
+            print(f"note     {note}")
+        print(f"{verb}move     {dest} to .lint-backup/{stamp}/")
+        if not a.dry_run:
+            backup(target, dest, stamp)
+    files = tracked_files(target)
+    count = 0
+    for name in (f for f in files if f.endswith(".py")):
+        try:
+            text = (target / name).read_text(encoding="utf-8")
+            new, removed = strip_pyright_ignores(text)
+        except (OSError, UnicodeDecodeError, tokenize.TokenError, SyntaxError) as e:
+            print(f"skip     {name} ({e})")
+            continue
+        for row, rules in removed:
+            print(f"{verb}remove   {name}:{row}  # pyright: ignore[{rules}]")
+        count += len(removed)
+        if removed and not a.dry_run:
+            (target / name).write_text(new, encoding="utf-8")
+    print(f"\n{count} `# pyright: ignore` comment(s) {'would be ' if a.dry_run else ''}removed: run .lint/check.sh, then fix what ty reports, or suppress a finding that is not a defect with `# ty: ignore[rule]` and the reason beside it.")
+    left = {"file-level pyright comments": [], "`# type: ignore` (ty is told to skip these; the error shows)": [], "other mentions of pyright": []}
+    for name in (f for f in files if not f.startswith(".lint/")):
+        try:
+            lines = (target / name).read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeDecodeError):
+            continue
+        for n, line in enumerate(lines, 1):
+            if name.endswith(".py") and PYRIGHT_FILE_COMMENT.search(line):
+                left["file-level pyright comments"].append(f"{name}:{n}: {line.strip()}")
+            elif name.endswith(".py") and TYPE_IGNORE.search(line):
+                left["`# type: ignore` (ty is told to skip these; the error shows)"].append(f"{name}:{n}")
+            elif re.search(r"\bpyright\b", line, re.IGNORECASE) and not (name.endswith(".py") and "# pyright: ignore" in line):
+                left["other mentions of pyright"].append(f"{name}:{n}: {line.strip()[:100]}")
+    for title, found in left.items():
+        if found:
+            print(f"\nStill to do by hand, {title}: {len(found)}")
+            print("\n".join(f"  {x}" for x in found[:MENTION_LIMIT]) + (f"\n  ... and {len(found) - MENTION_LIMIT} more" if len(found) > MENTION_LIMIT else ""))
+    print("\nAlso remove the pyright dependency from the project's dev requirements, lockfile and CI (the mentions above), and pin ty==1.0.0 beside ruff.")
+    return 0
+
+
 def cmd_status(a: argparse.Namespace) -> int:
     root = Path(a.root)
     if not root.is_dir():
@@ -392,6 +511,10 @@ def parser() -> argparse.ArgumentParser:
         if cmd == "sync":
             c.add_argument("--dry-run", action="store_true")
         c.set_defaults(run=run)
+    m = sub.add_parser("migrate-ty", help="move a project's Python type check from pyright to ty")
+    m.add_argument("--target", default=".")
+    m.add_argument("--dry-run", action="store_true")
+    m.set_defaults(run=cmd_migrate_ty)
     s = sub.add_parser("status", help="report every repository under --root that has a record")
     s.add_argument("--root", required=True)
     s.set_defaults(run=cmd_status)

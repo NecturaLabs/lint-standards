@@ -1,5 +1,5 @@
 ruff.toml	.lint/ruff.toml	-	managed
-pyrightconfig.json	.lint/pyrightconfig.json	-	managed
+ty.toml	.lint/ty/ty.toml	-	managed
 check.d/python.sh	.lint/check.d/python.sh	-	managed
 project-ruff.toml	ruff.toml	-	seed
-project-pyrightconfig.json	pyrightconfig.json	-	seed
+project-ty.toml	ty.toml	-	seed

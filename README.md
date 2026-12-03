@@ -19,6 +19,7 @@ lint.py install <bundle>... --target DIR [--name NAME] [--package DIR]... [--onl
 lint.py check   --target DIR              # exit 1 and list each managed file that is missing or different
 lint.py sync    --target DIR [--dry-run]  # rewrite the managed files of the recorded bundles
 lint.py status  --root DIR                # every repository under DIR with a record: in step or behind
+lint.py migrate-ty --target DIR [--dry-run]  # move a Python project's type check from pyright to ty
 lint.py list    [<bundle>]
 ```
 
@@ -45,6 +46,7 @@ the project's (the **override**):
 | TypeScript | `.lint/tsconfig.json` | `<pkg>/tsconfig.json` with `"extends"` |
 | ESLint | `.lint/eslint.config.js` | `<pkg>/eslint.config.js` importing and spreading it |
 | ruff | `.lint/ruff.toml` | `ruff.toml` with `extend = ".lint/ruff.toml"` |
+| ty | `.lint/ty/ty.toml`, which `.lint/check.d/python.sh` gives ty as its user-level configuration (ty has no `extends`) | `ty.toml`, which ty merges over the base |
 | rustfmt | `rustfmt.toml` | none |
 | Cargo lints | `.lint/cargo-lints.toml`, checked by `.lint/check_cargo_lints.py` | the `[workspace.lints]` tables in `Cargo.toml` |
 | clippy, cargo-deny | none | `clippy.toml`, `deny.toml` seeds |
@@ -86,6 +88,10 @@ Blank lines and `#` comment lines are ignored.
 - `sync` rewrites missing and differing managed files (and a lost executable bit) of the recorded
   bundles, keeping a backup of what it replaced, and prints each; it never touches a seed and never
   commits. `--dry-run` prints without writing.
+- `migrate-ty` moves a project that has the python bundle from pyright to ty: it syncs the managed files, installs
+  the `ty.toml` seed, moves `pyrightconfig.json` and `.lint/pyrightconfig.json` to `.lint-backup/`, removes the
+  `# pyright: ignore[...]` comments from the tracked `*.py` files, and lists what is left to do by hand. See
+  [python](python/README.md). `--dry-run` writes nothing.
 - `check` and `status` write nothing. `status` prints one line per repository directly under `--root`
   that has a record, and exits 1 if any is behind.
 - `--dry-run` writes nothing at all, the record included.
@@ -120,7 +126,7 @@ then its own checks and tests; CI calls the same two. How tools are found, the d
 Every file a bundle ships (managed files, seeds, check scripts and `@`-sourced scripts) must pass the checks the bundles
 themselves ship, with every bundle installed into one project. `tests/lint-conformance-guard.sh` installs them all into
 a sandbox and runs `.lint/check.sh` over the shipped files (shellcheck, shfmt, editorconfig-checker, ruff, Biome, `tsc`,
-and pyright, ESLint, `dotnet` where installed), with a planted defect per tool to prove each step can fail; a step whose
+and ty, ESLint, `dotnet` where installed), with a planted defect per tool to prove each step can fail; a step whose
 tool is missing is printed as NOT RUN and never counted as a pass. A new or stricter rule lands together with the fixes
 it needs in the shipped files.
 
@@ -132,7 +138,7 @@ it needs in the shipped files.
 | rust | Rust: rustfmt, clippy lints, cargo-deny | [rust](rust/README.md) |
 | typescript | TypeScript, JavaScript, JSX, CSS, JSON with Biome and `tsc` | [typescript](typescript/README.md) |
 | eslint | type-aware TypeScript rules, Svelte and Astro | [eslint](eslint/README.md) |
-| python | Python with ruff | [python](python/README.md) |
+| python | Python with ruff and ty | [python](python/README.md) |
 | unreal | Unreal C++: clang-format, clang-tidy, asset and docs checks | [unreal](unreal/README.md) |
 | unity | Unity C#: analyzers, project checks | [unity](unity/README.md) |
 

@@ -154,7 +154,7 @@ HEADER = """\
     "ignoreUnknown": true
   }},
   "json": {{
-    // Tool configuration is JSON with comments: pyrightconfig.json and the other managed files
+    // Tool configuration is JSON with comments: tsconfig.json and the other managed files
     // carry their "Managed by" line in a comment.
     "parser": {{ "allowComments": true }}
   }},

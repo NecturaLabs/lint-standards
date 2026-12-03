@@ -1,0 +1,12 @@
+# The project's own ty settings: a seed, installed once and never rewritten by lint.py sync.
+# ty reads this file over the managed .lint/ty/ty.toml: a value here wins, and a list is appended.
+# Keep ty's settings here and not under [tool.ty] in pyproject.toml: ty reads one of the two in a directory.
+# https://docs.astral.sh/ty/reference/configuration/
+
+[environment]
+# The managed base assumes Python 3.11; raise it when the project targets newer.
+# python-version = "3.12"
+
+[src]
+# ty already skips .venv, node_modules, dist and the other usual directories, and files git ignores.
+exclude = ["**/target", "**/vendor"]
