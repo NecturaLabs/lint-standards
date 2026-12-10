@@ -3,7 +3,7 @@
 Strict Python: `ruff check` with every rule selected, preview rules included (`select = ["ALL"]`,
 `preview = true`), `ruff format` (width 100, LF, double quotes), and ty with every rule at error as the
 type checker. Targets Python 3.11 and newer. Ruff audited against the vendors' documents on 2026-11-17, with
-ruff 0.17.3; ty set up on 2026-12-03, with ty 1.0.0 (the sources and what each setting does are below).
+ruff 0.17.3; ty set up on 2026-12-03, with ty 1.0.0; both rechecked on 2026-12-10 with ruff 0.17.7 and ty 1.3.0 (the sources and what each setting does are below).
 
 Install with `lint.py install python --target <project>` (it adds `common` too). `MANIFEST` lists each
 file, where it goes and whether it is **managed** (lint-standards owns it; `lint.py sync` rewrites it,
@@ -40,8 +40,8 @@ export LINT_RUFF=/opt/tools/lint-venv/bin/ruff LINT_TY=/opt/tools/lint-venv/bin/
 
 Never download a tool from a check; a missing one is `NOT RUN` (exit 3, or a failure under `CI=true`).
 Pin ruff and ty in CI to exact versions (the rule sets grow with each release and new rules fail the
-build): `pip install --require-hashes -r requirements-lint.txt` with `ruff==<version>` and `ty==1.0.0` and
-their wheel hashes, or the `astral-sh/ruff-action` with `version:` set for ruff and `uv tool install ty==1.0.0`
+build): `pip install --require-hashes -r requirements-lint.txt` with `ruff==<version>` and `ty==<version>` (tested: ruff 0.17.7, ty 1.3.0) and
+their wheel hashes, or the `astral-sh/ruff-action` with `version:` set for ruff and `uv tool install ty==<version>`
 for ty. The bundle pins neither (no tool is installed from a check); `.lint/check.d/python.sh` fails a ty
 older than 1.0, because the rule names in `ty.toml` need it.
 
@@ -202,12 +202,12 @@ Then, by hand:
   reason beside it. Do not run `ty check --add-ignore` over the project: it silences every finding at once;
 - turn each remaining `# type: ignore[...]` into a fix or a `# ty: ignore[rule]`;
 - remove `pyright` from the dev dependencies, the lockfile, `package.json`, the CI workflow and `[tool.pyright]`
-  in `pyproject.toml`; add `ty==1.0.0` where ruff is pinned;
+  in `pyproject.toml`; add `ty==1.3.0` where ruff is pinned;
 - carry `exclude`, `pythonVersion` and the virtual environment from the old `pyrightconfig.json` into `ty.toml`;
   an `exclude` entry such as `**/node_modules` is already a ty default;
 - add `.lint-backup/` to `.gitignore` if it is not there.
 
-**Status:** ty 1.0.0 with this `ty.toml` over the 13 Python files of this repository (`lint.py` included): no findings.
+**Status:** ty 1.3.0 (checked 2026-12-10; 1.0.0 on 2026-12-03) with this `ty.toml` over the 13 Python files of this repository (`lint.py` included): no findings.
 Every key and rule name above is accepted by that version; the sample-project runs (a planted type error fails, a
 clean project passes, `migrate-ty` from a pyright project) are in the commit that introduced ty. ruff was not
 re-measured against `lint.py`, which is the installer and not a bundle file.

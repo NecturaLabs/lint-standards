@@ -460,7 +460,7 @@ def cmd_migrate_ty(a: argparse.Namespace) -> int:
         if found:
             print(f"\nStill to do by hand, {title}: {len(found)}")
             print("\n".join(f"  {x}" for x in found[:MENTION_LIMIT]) + (f"\n  ... and {len(found) - MENTION_LIMIT} more" if len(found) > MENTION_LIMIT else ""))
-    print("\nAlso remove the pyright dependency from the project's dev requirements, lockfile and CI (the mentions above), and pin ty==1.0.0 beside ruff.")
+    print("\nAlso remove the pyright dependency from the project's dev requirements, lockfile and CI (the mentions above), and pin ty==1.3.0 beside ruff.")
     return 0
 
 
