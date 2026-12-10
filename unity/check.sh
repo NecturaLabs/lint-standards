@@ -31,7 +31,7 @@ START=${SECONDS}
 # libncursesw.so.6 (same ABI). A private symlink, used only by Unity runs, avoids a system change.
 # Remove when the machine provides libncurses.so.6.
 LIBSHIM="${SCRATCH}/libshim"
-if [[ -e /usr/lib/libncursesw.so.6 ]] && ! ldconfig -p | grep -q 'libncurses\.so\.6 '; then
+if [[ -e /usr/lib/libncursesw.so.6 && "$(ldconfig -p)" != *'libncurses.so.6 '* ]]; then
   mkdir -p "${LIBSHIM}"
   ln -sf /usr/lib/libncursesw.so.6 "${LIBSHIM}/libncurses.so.6"
   export LD_LIBRARY_PATH="${LIBSHIM}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
