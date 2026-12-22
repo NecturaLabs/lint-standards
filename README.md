@@ -55,7 +55,7 @@ the project's (the **override**):
 
 ## MANIFEST
 
-`lint/<bundle>/MANIFEST` has one tab-separated line per file: `source  destination  mode  kind`.
+`<bundle>/MANIFEST` has one tab-separated line per file: `source  destination  mode  kind`.
 Blank lines and `#` comment lines are ignored.
 
 - `mode`: `x` (executable) or `-`.
@@ -64,7 +64,7 @@ Blank lines and `#` comment lines are ignored.
   into each package directory: the destination is relative to the package).
 - A line with three columns is read as kind `seed`.
 - A `source` starting with `@` is relative to the lint-standards root (to share a script, for example
-  `@skills/project-docs/scripts/docs_index.py`), otherwise to the bundle directory.
+  `@shared/docs_index.py`), otherwise to the bundle directory.
 - Placeholders in any file: `{{NAME}}` (from `--name`, default the recorded name, else the target
   directory's), `{{SLUG}}` (`project-name`), `{{ENV_PREFIX}}` (`PROJECT_NAME`), `{{NS}}` (`ProjectName`),
   and `{{LINT}}`, the relative path from the file's package to `.lint` (`.lint`, or `../.lint` for the
@@ -102,7 +102,7 @@ Blank lines and `#` comment lines are ignored.
 
 ```
 # lint-standards record: written by lint.py, read by .lint/check.sh. Do not edit by hand.
-version	5.42.0
+version	1.0.0
 name	Demo App
 bundle	common
 bundle	rust
@@ -142,7 +142,7 @@ it needs in the shipped files.
 | unreal | Unreal C++: clang-format, clang-tidy, asset and docs checks | [unreal](unreal/README.md) |
 | unity | Unity C#: analyzers, project checks | [unity](unity/README.md) |
 
-Not covered yet, because the tools are not installed and installing needs the owner: SQL (sqlfluff),
+Not covered yet: SQL (sqlfluff),
 Markdown (markdownlint-cli2 or rumdl), YAML (yamllint), TOML (taplo), GitHub Actions (actionlint,
 zizmor), Dockerfiles (hadolint), Kotlin (ktlint), Lua (stylua, selene).
 
