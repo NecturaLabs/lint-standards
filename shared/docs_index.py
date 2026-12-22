@@ -8,7 +8,8 @@ An agent finds a file by reading that one page.
 Run from anywhere; the repository is --root (default: the parent of this script's folder, so it
 works as tools/docs_index.py or scripts/docs_index.py). Re-run whenever a doc, agent or skill is
 added, renamed or retitled. `--check` writes nothing: it exits 1 when docs/INDEX.md is out of date,
-or a doc under docs/ lacks the front matter keys or carries a status outside the vocabulary.
+or a doc under docs/ has neither the front matter keys nor a summary comment, or carries a status
+outside the vocabulary.
 
 Every doc under docs/ starts with front matter: `summary` (one sentence), `status` (STATUSES below,
 or `superseded-by: <path>`) and `area`. A file whose own tooling owns its header gives its summary
@@ -35,6 +36,7 @@ EXTRA_SECTIONS = [
 DOC_KEYS = ("summary", "status", "area")
 STATUSES = ("current", "draft", "historical")
 SUMMARY_MAX = 150
+SUMMARY_COMMENT = re.compile(r"<!--\s*summary:\s*(.*?)\s*-->", re.DOTALL)
 
 
 def front_matter(text: str) -> tuple[dict[str, str], str]:
@@ -53,7 +55,7 @@ def read_head(path: Path) -> tuple[str, str, str]:
     a `<!-- summary: ... -->` comment, else the first prose line. The status is the front matter's.
     """
     meta, text = front_matter(path.read_text(encoding="utf-8", errors="replace"))
-    comment = re.search(r"<!--\s*summary:\s*(.*?)\s*-->", text, re.DOTALL)
+    comment = SUMMARY_COMMENT.search(text)
     summary = (
         meta.get("summary") or meta.get("description") or (comment.group(1) if comment else None)
     )
@@ -132,8 +134,11 @@ def problems(root: Path, statuses: Sequence[str] = STATUSES) -> list[str]:
     """Return each doc under docs/ that lacks a front matter key or has a status out of the list."""
     found: list[str] = []
     for path in doc_files(root, root / INDEX):
-        meta = front_matter(path.read_text(encoding="utf-8", errors="replace"))[0]
+        meta, body = front_matter(path.read_text(encoding="utf-8", errors="replace"))
         name = path.relative_to(root).as_posix()
+        comment = SUMMARY_COMMENT.search(body)
+        if not meta and comment and comment[1]:
+            continue  # its own tooling owns the header, so it gives only a summary
         if not all(key in meta for key in DOC_KEYS):
             found.append(f"{name}: no summary/status/area front matter")
         elif meta["status"] not in statuses and not re.fullmatch(

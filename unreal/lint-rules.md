@@ -21,7 +21,7 @@ DataValidation and engine sources of 5.8.4 and 5.9.0-preview-1. The rules were d
 | Compiler strictness | Per-module `bWarningsAsErrors` and `DeprecationWarningLevel = Error` in the `Build.cs` files; the other levels are applied by `tools/lint.sh` to `Source/` only (section 4) | UBT always passes `-Werror` and the engine's own headers trip the other levels, so they cannot fail the normal build. |
 | Unreal prefixes, include order | A perl check inside `tools/lint.sh` (`names`, `includes`) | `readability-identifier-naming` takes one prefix per kind and has no per-base-class rule, so it cannot say "UObject-derived is `U`, AActor-derived is `A`, `bool` is `b`". |
 | Assets and Blueprints | Epic's `DataValidation` plugin (`-run=DataValidation`), or a project commandlet named `UAssetLintCommandlet` when `Source/` has one | Epic ships no asset-naming or Blueprint-lint plugin; `DataValidation` is the framework Epic itself extends. |
-| Docs | `tools/docs_index.py --check` | A stale `docs/INDEX.md` or a doc without `summary`, `status` and `area` front matter fails (project-docs skill). |
+| Docs | `tools/docs_index.py --check` | A stale `docs/INDEX.md` or a doc without `summary`, `status` and `area` front matter (or, where a tool owns its header, a `<!-- summary: ... -->` comment) fails (project-docs skill). |
 
 ## 2. The rules, their source, and what covers them
 
