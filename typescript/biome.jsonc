@@ -5,7 +5,7 @@
 // https://biomejs.dev/linter/rules/ . Nursery rules are experimental: Biome may rename, move or
 // change one in any release, so after a Biome bump the bundle (never the project copy) is
 // regenerated with lint/typescript/gen-biome.py and its diff read.
-// Generated from Biome 2.6.7.
+// Generated from Biome 2.6.12.
 {
   // This file is read through `extends`, never as a project root. Without `false`, Biome reads a
   // package whose root contains `.lint/` as two root configurations and stops.

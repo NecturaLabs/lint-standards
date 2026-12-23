@@ -150,7 +150,7 @@ shell, so a bash script needs a bash shebang.
 
 ### `.shellcheckrc`
 
-[ShellCheck 0.11.0](https://github.com/koalaman/shellcheck/blob/master/shellcheck.1.md#rc-files)
+[ShellCheck 0.12.0](https://github.com/koalaman/shellcheck/blob/master/shellcheck.1.md#rc-files)
 reads `.shellcheckrc` from the script's directory upward. `external-sources=true` follows `source`
 statements; `source-path=SCRIPTDIR` looks for them beside the script. `enable=all` turns on every
 [optional check](https://github.com/koalaman/shellcheck/wiki/Optional) (`shellcheck --list-optional`
@@ -182,6 +182,6 @@ excludes) are looked up as described above. The checker runs with `-disable-inde
 reports on the continuation lines of docstrings, comments, YAML flow maps and shell here-documents (the checker
 counts leading spaces, not indentation levels; 2026-11-17: reports in 7 of the shipped files, none of them an indentation
 mistake), and the formatters (shfmt, ruff, Biome, clang-format, `dotnet format`) own indent size. Tabs against spaces
-is still checked. Verified with ShellCheck 0.11.0, shfmt 3.14.1 and
+is still checked. Verified with ShellCheck 0.12.0, shfmt 3.14.1 and
 editorconfig-checker 4.0.2. Pin them in CI by version and checksum, as a CI workflow should for
 ShellCheck.

@@ -7,7 +7,7 @@ import tseslint from "typescript-eslint";
 import lintConfig from "./{{LINT}}/eslint.config.js";
 
 export default defineConfig(
-  { ignores: ["dist", "build", ".svelte-kit", ".astro"] },
+  { ignores: [".lint", "dist", "build", ".svelte-kit", ".astro"] },
   lintConfig(
     { js, tseslint /* , svelte, astro */ },
     { tsconfigRootDir: import.meta.dirname /* , svelteConfig */ },

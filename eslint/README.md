@@ -6,10 +6,10 @@ that bundle's check runs `tsc --noEmit` and Biome on the TypeScript, JavaScript,
 ESLint (and the Svelte and Astro checkers) on top. A package with only plain TypeScript and no need for the
 type-aware rules does not install this bundle.
 
-Verified on 2026-11-17 with eslint 10.15.0, @eslint/js 10.0.1, typescript-eslint 8.73.0,
-eslint-plugin-svelte 3.24.1, eslint-plugin-astro 3.2.1, svelte 5.57.3, svelte-check 4.7.8, prettier 3.10.1,
-prettier-plugin-svelte 4.1.1, prettier-plugin-astro 1.1.2, `typescript` aliased to `@typescript/typescript6`
-6.0.2 and `tsc` from TypeScript 7.0.2 (below), bun 1.4.4, Node 26.12.
+Verified on 2026-12-23 with eslint 10.17.0, @eslint/js 10.0.1, typescript-eslint 8.77.0,
+eslint-plugin-svelte 3.24.1, eslint-plugin-astro 3.2.3, svelte 5.63.0, svelte-check 4.8.2, prettier 3.10.3,
+prettier-plugin-svelte 4.2.0, prettier-plugin-astro 1.1.2, `typescript` aliased to `@typescript/typescript6`
+6.0.2 and `tsc` from TypeScript 7.1.2 (below), bun 1.5.0, Node 26.15 (`astro check` was not run).
 
 ## What it installs
 
@@ -26,6 +26,11 @@ The base is a function, not an array. A file in `.lint/` is resolved by Node fro
 reaches `web/node_modules` when the package is not at the repository root, so a base that imported
 `@eslint/js` or `typescript-eslint` itself would fail for every package in a sub-folder. The package's own
 `eslint.config.js` does the imports and passes them in; the base imports nothing.
+
+ESLint looks for a configuration from each file's own folder upwards. In a package whose root holds `.lint/`, it would
+take the base in there for one and stop with "TypeError: Unexpected function" (seen with eslint 10.17.0), so the seed's
+`ignores` names `.lint`. An `eslint.config.js` installed before 2026-12-23 at a repository's root needs that entry added
+by hand: `lint.py sync` does not touch seeds.
 
 ## What the base holds
 
@@ -59,7 +64,7 @@ to alias both, so `tsc` is 7.0 and `typescript` is the 6.0 API:
 ```json
 "devDependencies": {
   "typescript": "npm:@typescript/typescript6@6.0.2",
-  "@typescript/native": "npm:typescript@7.0.2"
+  "@typescript/native": "npm:typescript@7.1.2"
 }
 ```
 

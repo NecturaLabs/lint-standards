@@ -3,7 +3,7 @@
 Biome and TypeScript, the house default for TypeScript, JavaScript, JSX, CSS and JSON. A project that
 has Svelte or Astro files adds [`lint/eslint`](../eslint/README.md) as well; Biome cannot lint those.
 
-Verified with Biome 2.6.7, TypeScript 7.0.2 (`tsc`), bun 1.4.4 and Node 26.12 (2026-11-17).
+Verified with Biome 2.6.12, TypeScript 7.1.2 (`tsc`), bun 1.5.0 and Node 26.15 (2026-12-23).
 
 ## What it installs
 
