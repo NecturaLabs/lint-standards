@@ -29,7 +29,9 @@ jobs:
           docker build --quiet --output "$RUNNER_TEMP/bin" tools
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check -r tools/requirements.txt
-          (cd tools && "$RUNNER_TEMP/bin/bun" install --frozen-lockfile --ignore-scripts)
+          for folder in tools tools/tsc; do
+            (cd "$folder" && "$RUNNER_TEMP/bin/bun" install --frozen-lockfile --ignore-scripts)
+          done
           printf '%s\n' "$RUNNER_TEMP/bin" "$RUNNER_TEMP/venv/bin" >>"$GITHUB_PATH"
       - run: tests/conformance.sh
 
@@ -41,11 +43,23 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
+      actions: write # start the check of main, which a merge by this token does not
       contents: write
       pull-requests: write
     steps:
-      # Only the commit that was checked: a newer one starts a run of its own.
-      - run: gh pr merge "$PR" --squash --delete-branch --match-head-commit "$CHECKED"
+      # Only the commit that was checked: a newer one starts a run of its own. Another update that lands in the same
+      # moment makes GitHub refuse, so it is tried again. One that now conflicts is rebased by Dependabot.
+      - name: Merge, then check main with everything that landed
+        run: |
+          set -euo pipefail
+          for wait in 5 15 30 0; do
+            if gh pr merge "$PR" --squash --delete-branch --match-head-commit "$CHECKED"; then
+              gh workflow run check.yml --repo "$GITHUB_REPOSITORY" --ref main
+              exit 0
+            fi
+            sleep "$wait"
+          done
+          exit 1
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.html_url }}

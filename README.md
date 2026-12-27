@@ -132,13 +132,18 @@ shipped files.
 
 ## Tool versions
 
-`tools/` names the versions the bundles are checked with: `package.json` (Biome, ESLint, TypeScript), `requirements.txt`
-(ruff, ty) and `Dockerfile` (shellcheck, shfmt, editorconfig-checker, Bun). Dependabot looks every weekday and proposes
-every new version, major ones too. `.github/workflows/check.yml` merges the proposal by itself once the conformance
-check passes with it. One that fails stays open: its fix goes on that branch or on `main`.
+`tools/` names the versions the bundles are checked with: `package.json` (Biome, ESLint, Prettier), `tsc/package.json`
+(TypeScript), `requirements.txt` (ruff, ty) and `Dockerfile` (shellcheck, shfmt, editorconfig-checker, Bun). Dependabot
+looks every weekday and proposes every new version, major ones too. `.github/workflows/check.yml` merges the proposal by
+itself once the conformance check passes with it, then checks `main` again. One that fails stays open: its fix goes on
+that branch or on `main`.
 
-Two things stay manual. After a Biome update, run `typescript/gen-biome.py` and read the diff, because new rules join
-the base only that way. A version in a bundle's README or in a comment is the one somebody tried on the date beside it.
+Three things stay manual:
+
+- Dependabot passes over `typescript` in `tools/package.json`. It is an alias for TypeScript 6, which typescript-eslint
+  needs until it supports 7.
+- After a Biome update, run `typescript/gen-biome.py` and read the diff: new rules join the base only that way.
+- A version in a bundle's README or in a comment is the one somebody tried on the date beside it.
 
 ## Bundles
 

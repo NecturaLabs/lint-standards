@@ -1,0 +1,7 @@
+{
+  "name": "lint-standards-tsc",
+  "private": true,
+  "devDependencies": {
+    "typescript": "7.1.2"
+  }
+}

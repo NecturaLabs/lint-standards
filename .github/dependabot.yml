@@ -3,9 +3,11 @@
 version: 2
 updates:
   - package-ecosystem: bun
-    directory: /tools
+    directories: [/tools, /tools/tsc]
     schedule:
       interval: daily
+    cooldown:
+      default-days: 0
     open-pull-requests-limit: 20
     groups:
       # These are released together and refuse each other's older versions.
@@ -15,14 +17,20 @@ updates:
     directory: /tools
     schedule:
       interval: daily
+    cooldown:
+      default-days: 0
     open-pull-requests-limit: 20
   - package-ecosystem: docker
     directory: /tools
     schedule:
       interval: daily
+    cooldown:
+      default-days: 0
     open-pull-requests-limit: 20
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: daily
+    cooldown:
+      default-days: 0
     open-pull-requests-limit: 20
