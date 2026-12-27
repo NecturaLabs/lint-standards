@@ -21,11 +21,11 @@ steps=(
 
 mkdir -p "${project}/src"
 git -C "${project}" init -q
-python3 -I "${root}/lint.py" install common rust python typescript eslint unreal unity \
-  --target "${project}" --name "Demo App" >"${sandbox}/install.log" || {
-    cat "${sandbox}/install.log"
-    exit 1
-  }
+if ! python3 -I "${root}/lint.py" install common rust python typescript eslint unreal unity \
+  --target "${project}" --name "Demo App" >"${sandbox}/install.log"; then
+  cat "${sandbox}/install.log"
+  exit 1
+fi
 printf 'export {};\n' >"${project}/src/index.ts"
 cp "${root}/tools/package.json" "${project}/package.json"
 ln -s "${root}/tools/node_modules" "${project}/node_modules"
