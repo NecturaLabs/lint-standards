@@ -2,7 +2,7 @@
 #   docker build --output <folder> tools
 FROM koalaman/shellcheck:v0.12.0 AS shellcheck
 FROM mvdan/shfmt:v3.14.1 AS shfmt
-FROM mstruebing/editorconfig-checker:4.0.2 AS editorconfig-checker
+FROM mstruebing/editorconfig-checker:4.1.0 AS editorconfig-checker
 FROM oven/bun:1.5.0 AS bun
 
 FROM scratch
