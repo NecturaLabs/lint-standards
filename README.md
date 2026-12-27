@@ -124,11 +124,21 @@ then its own checks and tests; CI calls the same two. How tools are found, the d
 ## Conformance
 
 Every file a bundle ships (managed files, seeds, check scripts and `@`-sourced scripts) must pass the checks the bundles
-themselves ship, with every bundle installed into one project. `tests/lint-conformance-guard.sh` installs them all into
-a sandbox and runs `.lint/check.sh` over the shipped files (shellcheck, shfmt, editorconfig-checker, ruff, Biome, `tsc`,
-and ty, ESLint, `dotnet` where installed), with a planted defect per tool to prove each step can fail; a step whose
-tool is missing is printed as NOT RUN and never counted as a pass. A new or stricter rule lands together with the fixes
-it needs in the shipped files.
+themselves ship, with every bundle installed into one project. `tests/conformance.sh` installs them all into
+a sandbox and runs `.lint/check.sh` over the shipped files (shellcheck, shfmt, editorconfig-checker, ruff, ty, Biome,
+`tsc` and ESLint), then plants a defect per tool to prove each step can fail. CI runs it on every push and pull request.
+It leaves out the Rust, Unreal and .NET steps. A new or stricter rule lands together with the fixes it needs in the
+shipped files.
+
+## Tool versions
+
+`tools/` names the versions the bundles are checked with: `package.json` (Biome, ESLint, TypeScript), `requirements.txt`
+(ruff, ty) and `Dockerfile` (shellcheck, shfmt, editorconfig-checker, Bun). Dependabot looks every weekday and proposes
+every new version, major ones too. `.github/workflows/check.yml` merges the proposal by itself once the conformance
+check passes with it. One that fails stays open: its fix goes on that branch or on `main`.
+
+Two things stay manual. After a Biome update, run `typescript/gen-biome.py` and read the diff, because new rules join
+the base only that way. A version in a bundle's README or in a comment is the one somebody tried on the date beside it.
 
 ## Bundles
 

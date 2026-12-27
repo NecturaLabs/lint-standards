@@ -182,6 +182,6 @@ excludes) are looked up as described above. The checker runs with `-disable-inde
 reports on the continuation lines of docstrings, comments, YAML flow maps and shell here-documents (the checker
 counts leading spaces, not indentation levels; 2026-11-17: reports in 7 of the shipped files, none of them an indentation
 mistake), and the formatters (shfmt, ruff, Biome, clang-format, `dotnet format`) own indent size. Tabs against spaces
-is still checked. Verified with ShellCheck 0.12.0, shfmt 3.14.1 and
-editorconfig-checker 4.0.2. Pin them in CI by version and checksum, as a CI workflow should for
+is still checked. Verified with ShellCheck 0.12.0, shfmt 3.15.0 and
+editorconfig-checker 4.1.0. Pin them in CI by version and checksum, as a CI workflow should for
 ShellCheck.

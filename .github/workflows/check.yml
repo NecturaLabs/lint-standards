@@ -1,0 +1,52 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  conformance:
+    name: Bundles pass their own checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Install the tools that tools/ names
+        run: |
+          set -euo pipefail
+          docker build --quiet --output "$RUNNER_TEMP/bin" tools
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check -r tools/requirements.txt
+          (cd tools && "$RUNNER_TEMP/bin/bun" install --frozen-lockfile --ignore-scripts)
+          printf '%s\n' "$RUNNER_TEMP/bin" "$RUNNER_TEMP/venv/bin" >>"$GITHUB_PATH"
+      - run: tests/conformance.sh
+
+  # Merged here and not with GitHub's auto-merge, which needs a branch rule that names a required check.
+  merge:
+    name: Merge the update
+    needs: conformance
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Only the commit that was checked: a newer one starts a run of its own.
+      - run: gh pr merge "$PR" --squash --delete-branch --match-head-commit "$CHECKED"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+          CHECKED: ${{ github.event.pull_request.head.sha }}

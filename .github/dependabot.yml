@@ -1,0 +1,28 @@
+# Every new version of every tool, major ones too, as soon as it is out. check.yml merges each pull request once
+# the bundles pass with it.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /tools
+    schedule:
+      interval: daily
+    open-pull-requests-limit: 20
+    groups:
+      # These are released together and refuse each other's older versions.
+      eslint:
+        patterns: ["eslint", "@eslint/*", "typescript-eslint"]
+  - package-ecosystem: pip
+    directory: /tools
+    schedule:
+      interval: daily
+    open-pull-requests-limit: 20
+  - package-ecosystem: docker
+    directory: /tools
+    schedule:
+      interval: daily
+    open-pull-requests-limit: 20
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: daily
+    open-pull-requests-limit: 20
